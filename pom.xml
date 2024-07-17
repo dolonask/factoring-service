@@ -25,6 +25,7 @@
         <module>common-model</module>
         <module>module-core</module>
         <module>registration-service</module>
+        <module>admin-service</module>
     </modules>
     <scm>
         <connection/>
@@ -97,6 +98,16 @@
             <artifactId>spring-security-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
     </dependencies>
     <dependencyManagement>
         <dependencies>

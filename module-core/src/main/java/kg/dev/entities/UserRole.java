@@ -1,9 +1,13 @@
 package kg.dev.entities;
 
 import jakarta.persistence.*;
+import lombok.Data;
+
+import java.util.Set;
 
 @Entity
 @Table(name = "user_roles")
+@Data
 public class UserRole {
     @Id
     @TableGenerator(
@@ -20,4 +24,11 @@ public class UserRole {
     @Column(nullable = false, unique = true)
     private String name;
 
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "role_permissions",
+            joinColumns = @JoinColumn(name = "role_id"),
+            inverseJoinColumns = @JoinColumn(name = "permission_id")
+    )
+    private Set<Permission> permissions;
 }

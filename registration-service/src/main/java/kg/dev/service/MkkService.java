@@ -35,6 +35,7 @@ public class MkkService {
             mkk.setDateOfRegistration(mkkDto.getDateOfRegistration());
             mkk.setCertificateNumber(mkkDto.getCertificateNumber());
             mkk.setFounder(mkkDto.getFounder());
+            mkk.setPhoneNumbers(mkkDto.getPhoneNumbers());
             Mkk updatedMkk = mkkRepository.save(mkk);
             return convertToDto(updatedMkk);
         }

@@ -5,6 +5,9 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
+/**
+ * Поставщик
+ * */
 @Entity
 @Table(name = "suppliers")
 @Data
@@ -27,12 +30,12 @@ public class Supplier {
     @Column(nullable = false, unique = true)
     private String email;
 
-    @Column(nullable = false)
     private String phone;
 
-    @Column(nullable = false)
     private String address;
 
     @Column(nullable = false)
     private LocalDateTime dateOfRegistration;
+
+    private String bankRequisite;
 }

@@ -4,6 +4,10 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
+/**
+ * Поставщик
+ * */
+
 @Data
 public class SupplierDto {
     private Long id;
@@ -11,5 +15,6 @@ public class SupplierDto {
     private String email;
     private String phone;
     private String address;
+    private String bankRequisite;
     private LocalDateTime dateOfRegistration;
 }

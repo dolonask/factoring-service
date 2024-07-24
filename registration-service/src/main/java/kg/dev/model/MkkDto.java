@@ -14,4 +14,5 @@ public class MkkDto {
     private LocalDateTime dateOfRegistration;
     private String certificateNumber;
     private String founder;
+    private String phoneNumbers;
 }

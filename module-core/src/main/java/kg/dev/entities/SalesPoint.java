@@ -3,6 +3,10 @@ package kg.dev.entities;
 import jakarta.persistence.*;
 import lombok.Data;
 
+
+/**
+ * Торговая точка
+ * */
 @Entity
 @Table(name = "sales_points")
 @Data
@@ -27,5 +31,7 @@ public class SalesPoint {
     private String street;
     private String houseNumber;
     private String latLon;
-
+    @ManyToOne
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 }

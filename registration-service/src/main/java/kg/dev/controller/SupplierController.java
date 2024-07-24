@@ -7,6 +7,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+
+/**
+ * Поставщик
+ * */
 @RestController
 @RequestMapping("/api/suppliers")
 @RequiredArgsConstructor

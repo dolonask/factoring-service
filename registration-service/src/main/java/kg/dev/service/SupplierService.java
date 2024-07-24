@@ -33,6 +33,7 @@ public class SupplierService {
             supplier.setPhone(supplierDto.getPhone());
             supplier.setAddress(supplierDto.getAddress());
             supplier.setDateOfRegistration(supplierDto.getDateOfRegistration());
+            supplier.setBankRequisite(supplierDto.getBankRequisite());
             Supplier updatedSupplier = supplierRepository.save(supplier);
             return convertToDto(updatedSupplier);
         }
@@ -60,6 +61,7 @@ public class SupplierService {
         supplier.setPhone(supplierDto.getPhone());
         supplier.setAddress(supplierDto.getAddress());
         supplier.setDateOfRegistration(supplierDto.getDateOfRegistration());
+        supplier.setBankRequisite(supplierDto.getBankRequisite());
         return supplier;
     }
 
@@ -71,6 +73,7 @@ public class SupplierService {
         supplierDto.setPhone(supplier.getPhone());
         supplierDto.setAddress(supplier.getAddress());
         supplierDto.setDateOfRegistration(supplier.getDateOfRegistration());
+        supplier.setBankRequisite(supplierDto.getBankRequisite());
         return supplierDto;
     }
 }

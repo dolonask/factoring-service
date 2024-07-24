@@ -29,9 +29,6 @@ public class Mkk {
     private String email;
 
     @Column(nullable = false)
-    private String phone;
-
-    @Column(nullable = false)
     private String address;
 
     @Column(nullable = false)
@@ -40,4 +37,5 @@ public class Mkk {
     private String certificateNumber;
 
     private String founder;
+    private String phoneNumbers;
 }

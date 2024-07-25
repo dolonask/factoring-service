@@ -1,0 +1,12 @@
+package kg.dev.repository;
+
+import kg.dev.entities.OneTimePassword;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
+
+@Repository
+public interface OneTimePasswordRepository extends JpaRepository<OneTimePassword, Long> {
+    Optional<OneTimePassword> findByOtpAndUsernameAndStatus(String username, OneTimePassword.OtpStatus status);
+}

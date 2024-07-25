@@ -26,6 +26,8 @@
         <module>module-core</module>
         <module>registration-service</module>
         <module>admin-service</module>
+        <module>mobile-app</module>
+        <module>common-util</module>
     </modules>
     <scm>
         <connection/>

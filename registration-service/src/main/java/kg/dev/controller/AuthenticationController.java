@@ -1,10 +1,9 @@
 package kg.dev.controller;
 
-import kg.dev.entities.User;
+import kg.dev.JWTUtil;
 import kg.dev.model.AuthenticationRequest;
 import kg.dev.model.AuthenticationResponse;
 import kg.dev.model.RefreshTokenRequest;
-import kg.dev.util.JWTUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;

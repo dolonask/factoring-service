@@ -30,7 +30,6 @@ public class MkkService {
             Mkk mkk = mkkOptional.get();
             mkk.setName(mkkDto.getName());
             mkk.setEmail(mkkDto.getEmail());
-            mkk.setPhone(mkkDto.getPhone());
             mkk.setAddress(mkkDto.getAddress());
             mkk.setDateOfRegistration(mkkDto.getDateOfRegistration());
             mkk.setCertificateNumber(mkkDto.getCertificateNumber());
@@ -60,7 +59,6 @@ public class MkkService {
         Mkk mkk = new Mkk();
         mkk.setName(mkkDto.getName());
         mkk.setEmail(mkkDto.getEmail());
-        mkk.setPhone(mkkDto.getPhone());
         mkk.setAddress(mkkDto.getAddress());
         mkk.setDateOfRegistration(mkkDto.getDateOfRegistration());
         mkk.setCertificateNumber(mkkDto.getCertificateNumber());
@@ -73,7 +71,6 @@ public class MkkService {
         mkkDto.setId(mkk.getId());
         mkkDto.setName(mkk.getName());
         mkkDto.setEmail(mkk.getEmail());
-        mkkDto.setPhone(mkk.getPhone());
         mkkDto.setAddress(mkk.getAddress());
         mkkDto.setDateOfRegistration(mkk.getDateOfRegistration());
         mkkDto.setCertificateNumber(mkk.getCertificateNumber());

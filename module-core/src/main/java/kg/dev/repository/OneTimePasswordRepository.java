@@ -8,5 +8,5 @@ import java.util.Optional;
 
 @Repository
 public interface OneTimePasswordRepository extends JpaRepository<OneTimePassword, Long> {
-    Optional<OneTimePassword> findByOtpAndUsernameAndStatus(String username, OneTimePassword.OtpStatus status);
+    Optional<OneTimePassword> findByUsernameAndStatus(String username, OneTimePassword.OtpStatus status);
 }

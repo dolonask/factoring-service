@@ -9,6 +9,7 @@ import kg.dev.repository.OneTimePasswordRepository;
 import kg.dev.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -23,15 +24,15 @@ public class OneTimePasswordService {
     private final UserRepository userRepository;
     private final JWTUtil jwtUtil;
     private final PasswordEncoder passwordEncoder;
-    private final CustomUserDetailsService userDetailsService;
+    private final UserDetailsService userDetailsService;
 
     @Autowired
-    public OneTimePasswordService(OneTimePasswordRepository oneTimePasswordRepository, UserRepository userRepository, JWTUtil jwtUtil, PasswordEncoder passwordEncoder, CustomUserDetailsService userDetailsService1) {
+    public OneTimePasswordService(OneTimePasswordRepository oneTimePasswordRepository, UserRepository userRepository, JWTUtil jwtUtil, PasswordEncoder passwordEncoder, UserDetailsService userDetailsService) {
         this.oneTimePasswordRepository = oneTimePasswordRepository;
         this.userRepository = userRepository;
         this.jwtUtil = jwtUtil;
         this.passwordEncoder = passwordEncoder;
-        this.userDetailsService = userDetailsService1;
+        this.userDetailsService = userDetailsService;
     }
 
     public OneTimePasswordDTO generateOtp(OneTimePasswordDTO oneTimePasswordDTO) {
@@ -56,7 +57,7 @@ public class OneTimePasswordService {
     public AuthenticationResponse validateOtp(OneTimePasswordDTO oneTimePasswordDTO) {
         String username = oneTimePasswordDTO.getUsername();
         String otp = oneTimePasswordDTO.getOtp();
-        OneTimePassword oneTimePassword = oneTimePasswordRepository.findByOtpAndUsernameAndStatus(username, OneTimePassword.OtpStatus.ACTIVE)
+        OneTimePassword oneTimePassword = oneTimePasswordRepository.findByUsernameAndStatus(username, OneTimePassword.OtpStatus.ACTIVE)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid OTP or username"));
 
         if (oneTimePassword.getAttemptCount() >= 3) {

@@ -1,7 +1,7 @@
 server:
   port: 8090
   servlet:
-    context-path: /mobile-app
+    context-path: /notification
 
 bot:
   name: FactoringExpertBot

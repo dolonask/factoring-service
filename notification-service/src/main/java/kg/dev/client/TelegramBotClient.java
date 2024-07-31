@@ -1,10 +1,14 @@
 package kg.dev.client;
 
 import jakarta.annotation.PostConstruct;
+import jakarta.persistence.EntityNotFoundException;
 import kg.dev.config.BotProperties;
+import kg.dev.service.TelegramBotService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.TelegramBotsApi;
@@ -30,6 +34,10 @@ public class TelegramBotClient extends TelegramLongPollingBot {
 
     public final BotProperties botProperties;
     private BotSession botSession;
+
+    @Autowired
+    @Lazy
+    private TelegramBotService telegramBotService;
 
 
     @Override
@@ -63,16 +71,28 @@ public class TelegramBotClient extends TelegramLongPollingBot {
             log.info("phoneNumber: {}", phoneNumber);
             log.info("username: {}", username);
             log.info("chatId:{}", chatId);
+            SendMessage message = new SendMessage();
+            message.setChatId(chatId);
+            try {
+                telegramBotService.updateChatId(phoneNumber, chatId);
+                message.setText("Данные обновлены");
+            } catch (EntityNotFoundException e) {
+                log.warn("Unable to update chat ID: {}", e.getMessage());
+                message.setText("Зарегистрируйтесь в системе, по вашему номеру телефона отсуствуют данные в системе");
+            }
 
-//            saveUser(chatId, username, phoneNumber);
-            sendOtp(chatId, "123456"); // Replace with actual OTP generation logic
+            try {
+                execute(message);
+            } catch (TelegramApiException ex) {
+                log.error("TelegramApiException: {}", ex.getMessage());
+            }
         }
     }
 
-    public void sendOtp(long chatId, String otp) {
+    public void sendMessage(long chatId, String text) {
         SendMessage message = new SendMessage();
         message.setChatId(chatId);
-        message.setText("Your confirmation code for the mobile application is: " + otp);
+        message.setText(text);
         try {
             execute(message);
         } catch (TelegramApiException e) {

@@ -1,6 +1,8 @@
 package kg.dev.controller;
 
+import kg.dev.model.EmployeeDTO;
 import kg.dev.model.SupplierDto;
+import kg.dev.service.SupplierEmployeeService;
 import kg.dev.service.SupplierService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -12,11 +14,12 @@ import org.springframework.web.bind.annotation.*;
  * Поставщик
  * */
 @RestController
-@RequestMapping("/api/suppliers")
+@RequestMapping("/api/supplier")
 @RequiredArgsConstructor
 public class SupplierController {
 
     private final SupplierService supplierService;
+    private final SupplierEmployeeService supplierEmployeeService;
 
     @PostMapping
     public ResponseEntity<SupplierDto> createSupplier(@RequestBody SupplierDto supplierDto) {
@@ -52,5 +55,10 @@ public class SupplierController {
     public ResponseEntity<Page<SupplierDto>> getAllSuppliers(@RequestParam int page, @RequestParam int size) {
         Page<SupplierDto> suppliers = supplierService.getAllSuppliers(page, size);
         return ResponseEntity.ok(suppliers);
+    }
+
+    @PostMapping("/create/employee")
+    public ResponseEntity<?> createEmployee(@RequestBody EmployeeDTO employeeDTO){
+        return supplierEmployeeService.createEmployee(employeeDTO);
     }
 }

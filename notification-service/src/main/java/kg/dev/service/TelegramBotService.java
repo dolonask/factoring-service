@@ -24,18 +24,19 @@ public class TelegramBotService {
     private final TelegramBotClient telegramBotClient;
 
     public void updateChatId(String phone, Long chatId){
-        Optional<User> userOptional = userRepository.findByUsername(phone);
+        Optional<User> userOptional = userRepository.findByPhone(phone);
         if (userOptional.isPresent()){
             User user = userOptional.get();
             user.setChatId(chatId);
             userRepository.save(user);
+            return;
         }
         log.warn("User by phone:{} not found", phone);
         throw new EntityNotFoundException("User not found");
     }
 
     public ResponseEntity<String> sendMessage(Message request) {
-        Optional<User> optionalUser = userRepository.findByUsername(request.getUsername());
+        Optional<User> optionalUser = userRepository.findByPhone(request.getUsername());
         if (optionalUser.isPresent()){
             User user = optionalUser.get();
             if (user.getChatId() == null){

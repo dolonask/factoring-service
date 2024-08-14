@@ -75,6 +75,7 @@ public class MkkService {
         mkkDto.setDateOfRegistration(mkk.getDateOfRegistration());
         mkkDto.setCertificateNumber(mkk.getCertificateNumber());
         mkkDto.setFounder(mkk.getFounder());
+        mkkDto.setPhoneNumbers(mkk.getPhoneNumbers());
         return mkkDto;
     }
 }

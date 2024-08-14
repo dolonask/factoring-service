@@ -10,15 +10,7 @@ import java.time.LocalDateTime;
 @Data
 public class User {
     @Id
-    @TableGenerator(
-            name = "userGen",
-            table = "ID_GEN",
-            pkColumnName = "GEN_KEY",
-            valueColumnName = "GEN_VALUE",
-            pkColumnValue = "USER_ID",
-            allocationSize = 1
-    )
-    @GeneratedValue(strategy = GenerationType.TABLE, generator = "userGen")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = false, unique = true)
@@ -45,5 +37,7 @@ public class User {
     private String address;
 
     private Long chatId;
+
+    private String pin;
 }
 

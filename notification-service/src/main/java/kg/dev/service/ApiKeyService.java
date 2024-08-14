@@ -2,26 +2,27 @@ package kg.dev.service;
 
 import jakarta.servlet.http.HttpServletRequest;
 import kg.dev.config.ApiKeyAuthToken;
+import kg.dev.entities.ApiKey;
+import kg.dev.repository.ApiKeyRepository;
+import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.time.LocalDateTime;
+import java.util.Optional;
+
 
 @Service
 public class ApiKeyService {
 
-    // A simple in-memory store for API keys and their associated users
-    private final Map<String, String> apiKeysStore = new HashMap<>();
     private static final String AUTH_TOKEN_HEADER_NAME = "X-API-KEY";
 
-    public ApiKeyService() {
-        // Prepopulate with some example API keys and usernames
-        apiKeysStore.put("example-api-key-1", "user1");
-        apiKeysStore.put("example-api-key-2", "user2");
-        apiKeysStore.put("example-api-key-3", "user3");
+    private static ApiKeyRepository apiKeyRepository;
+
+    public ApiKeyService(ApiKeyRepository apiKeyRepository) {
+        this.apiKeyRepository = apiKeyRepository;
     }
 
     public static Authentication getAuthentication(HttpServletRequest request) {
@@ -30,6 +31,22 @@ public class ApiKeyService {
             throw new BadCredentialsException("Invalid API Key");
         }
 
-        return new ApiKeyAuthToken(apiKey, "default", AuthorityUtils.NO_AUTHORITIES);
+        Optional<ApiKey> apiKeyEntityOpt = apiKeyRepository.findByKeyValue(apiKey);
+
+        if (apiKeyEntityOpt.isEmpty()) {
+            throw new BadCredentialsException("Invalid API Key");
+        }
+
+        ApiKey apiKeyEntity = apiKeyEntityOpt.get();
+
+        if (!apiKeyEntity.isActive()) {
+            throw new BadCredentialsException("API Key is inactive");
+        }
+
+        if (apiKeyEntity.getExpiresAt().isBefore(LocalDateTime.now())) {
+            throw new BadCredentialsException("API Key has expired");
+        }
+
+        return new ApiKeyAuthToken(apiKey, apiKeyEntity.getAssociatedUser(), AuthorityUtils.NO_AUTHORITIES);
     }
 }

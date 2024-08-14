@@ -12,16 +12,9 @@ import java.time.LocalDateTime;
 @Table(name = "suppliers")
 @Data
 public class Supplier {
+
     @Id
-    @TableGenerator(
-            name = "supplierGen",
-            table = "ID_GEN",
-            pkColumnName = "GEN_KEY",
-            valueColumnName = "GEN_VALUE",
-            pkColumnValue = "SUPPLIER_ID",
-            allocationSize = 1
-    )
-    @GeneratedValue(strategy = GenerationType.TABLE, generator = "supplierGen")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = false)
@@ -33,6 +26,10 @@ public class Supplier {
     private String phone;
 
     private String address;
+
+    private String location;
+
+    private String region;
 
     @Column(nullable = false)
     private LocalDateTime dateOfRegistration;

@@ -63,7 +63,7 @@ public class SalesPointService {
         entity.setStreet(dto.getStreet());
         entity.setHouseNumber(dto.getHouseNumber());
         entity.setLatLon(dto.getLatLon());
-        entity.setUser(user);
+        entity.setOwner(user);
     }
 
     private SalesPointDTO mapToDTO(SalesPoint salesPoint) {
@@ -75,7 +75,7 @@ public class SalesPointService {
                 salesPoint.getStreet(),
                 salesPoint.getHouseNumber(),
                 salesPoint.getLatLon(),
-                salesPoint.getUser().getId()
+                salesPoint.getOwner().getId()
         );
     }
 }

@@ -1,12 +1,14 @@
 package kg.dev.service;
 
 import kg.dev.entities.Supplier;
+import kg.dev.model.EmployeeDTO;
 import kg.dev.model.SupplierDto;
 import kg.dev.repository.SupplierRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -73,7 +75,7 @@ public class SupplierService {
         supplierDto.setPhone(supplier.getPhone());
         supplierDto.setAddress(supplier.getAddress());
         supplierDto.setDateOfRegistration(supplier.getDateOfRegistration());
-        supplier.setBankRequisite(supplierDto.getBankRequisite());
+        supplierDto.setBankRequisite(supplier.getBankRequisite());
         return supplierDto;
     }
 }

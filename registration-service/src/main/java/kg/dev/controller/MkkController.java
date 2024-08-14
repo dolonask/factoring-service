@@ -1,6 +1,8 @@
 package kg.dev.controller;
 
+import kg.dev.model.EmployeeDTO;
 import kg.dev.model.MkkDto;
+import kg.dev.service.MkkEmployeeService;
 import kg.dev.service.MkkService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -9,14 +11,17 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/mkks")
+@RequestMapping("/api/mkk")
 public class MkkController {
 
     @Autowired
     private MkkService mkkService;
 
+    @Autowired
+    private MkkEmployeeService mkkEmployeeService;
+
     @PostMapping
-    @PreAuthorize("hasAuthority('VIEW_USERS')")
+//    @PreAuthorize("hasAuthority('VIEW_USERS')")
     public ResponseEntity<MkkDto> createMkk(@RequestBody MkkDto mkkDto) {
         MkkDto createdMkk = mkkService.createMkk(mkkDto);
         return ResponseEntity.ok(createdMkk);
@@ -50,5 +55,10 @@ public class MkkController {
     public ResponseEntity<Page<MkkDto>> getAllMkks(@RequestParam int page, @RequestParam int size) {
         Page<MkkDto> mkks = mkkService.getAllMkks(page, size);
         return ResponseEntity.ok(mkks);
+    }
+
+    @PostMapping("/employee")
+    public ResponseEntity<?> createEmployee(@RequestBody EmployeeDTO employeeDTO) {
+        return mkkEmployeeService.createEmployee(employeeDTO);
     }
 }

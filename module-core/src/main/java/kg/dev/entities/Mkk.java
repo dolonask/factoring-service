@@ -11,15 +11,7 @@ import java.time.LocalDateTime;
 @Data
 public class Mkk {
     @Id
-    @TableGenerator(
-            name = "microcreditCompanyGen",
-            table = "ID_GEN",
-            pkColumnName = "GEN_KEY",
-            valueColumnName = "GEN_VALUE",
-            pkColumnValue = "MICROCREDIT_COMPANY_ID",
-            allocationSize = 1
-    )
-    @GeneratedValue(strategy = GenerationType.TABLE, generator = "microcreditCompanyGen")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = false)

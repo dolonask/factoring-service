@@ -1,0 +1,79 @@
+package kg.dev.entities;
+
+import jakarta.persistence.*;
+import kg.dev.entities.enums.FactoringApplicationStatus;
+import lombok.Data;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Entity
+@Table(name = "factoring_applications")
+@Data
+public class FactoringApplication {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(unique = true, nullable = false)
+    private String factoringNumber;
+
+    @ManyToOne
+    @JoinColumn(name = "id_mkks")
+    private Mkk mkk;
+
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
+    @Column(name = "deleted_at")
+    private LocalDateTime deletedAt;
+
+    @Column(name = "duration")
+    private Integer duration;
+
+    @Column(name = "description")
+    private String description;
+
+    @ManyToOne
+    @JoinColumn(name = "id_supplier")
+    private Supplier supplier;
+
+    @Column(name = "actual_status")
+    @Enumerated(EnumType.STRING)
+    private FactoringApplicationStatus actualStatus;
+
+    @Column(name = "last_status")
+    @Enumerated(EnumType.STRING)
+    private FactoringApplicationStatus previousStatus;
+
+    @ManyToOne
+    @JoinColumn(name = "created_by")
+    private User createdBy;
+
+
+    @Column(name = "amount")
+    private Integer amount;
+
+    @ManyToOne
+    @JoinColumn(name = "id_sales_point")
+    private SalesPoint salesPoint;
+
+    @Transient
+    private List<FactoringApplicationGood> goods;
+
+
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
+}

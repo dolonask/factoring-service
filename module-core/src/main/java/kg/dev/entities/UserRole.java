@@ -1,6 +1,7 @@
 package kg.dev.entities;
 
 import jakarta.persistence.*;
+import kg.dev.entities.enums.RoleName;
 import lombok.Data;
 
 import java.util.Set;
@@ -9,20 +10,16 @@ import java.util.Set;
 @Table(name = "user_roles")
 @Data
 public class UserRole {
+
     @Id
-    @TableGenerator(
-            name = "roleGen",
-            table = "ID_GEN",
-            pkColumnName = "GEN_KEY",
-            valueColumnName = "GEN_VALUE",
-            pkColumnValue = "ROLE_ID",
-            allocationSize = 1
-    )
-    @GeneratedValue(strategy = GenerationType.TABLE, generator = "roleGen")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
-    private String name;
+    @Column(nullable = true)
+    private String displayName;
+
+    @Enumerated(EnumType.STRING)
+    private RoleName name;
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(

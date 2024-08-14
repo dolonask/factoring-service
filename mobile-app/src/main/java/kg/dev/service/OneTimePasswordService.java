@@ -3,12 +3,15 @@ package kg.dev.service;
 import kg.dev.JWTUtil;
 import kg.dev.entities.OneTimePassword;
 import kg.dev.entities.User;
+import kg.dev.exception.OtpException;
 import kg.dev.model.AuthenticationResponse;
 import kg.dev.model.OneTimePasswordDTO;
+import kg.dev.model.OtpStateCode;
 import kg.dev.repository.OneTimePasswordRepository;
 import kg.dev.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -26,6 +29,7 @@ import java.time.LocalDateTime;
 import java.time.chrono.ChronoLocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
 
 @Service
@@ -41,6 +45,11 @@ public class OneTimePasswordService {
 
     Duration expirationDuration = Duration.ofMinutes(2).plusSeconds(20);
 
+    private final Integer MAX_ATTEMPT_COUNT = 3;
+
+    @Value("${telegram.x-api-key}")
+    private String telegramApiKey;
+
     @Autowired
     public OneTimePasswordService(OneTimePasswordRepository oneTimePasswordRepository, UserRepository userRepository, JWTUtil jwtUtil, PasswordEncoder passwordEncoder, UserDetailsService userDetailsService, RestTemplate restTemplate) {
         this.oneTimePasswordRepository = oneTimePasswordRepository;
@@ -54,13 +63,13 @@ public class OneTimePasswordService {
     public OneTimePasswordDTO generateOtp(OneTimePasswordDTO oneTimePasswordDTO) {
         String username = oneTimePasswordDTO.getUsername();
         OneTimePassword.OtpType otpType = oneTimePasswordDTO.getOtpType();
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        User user = userRepository.findByPhone(username)
+                .orElseThrow(() -> new UsernameNotFoundException("Пользователь не найден"));
 
         String rawOtp = generateRandomOtp();
         OneTimePassword otp = new OneTimePassword();
         otp.setOtp(passwordEncoder.encode(rawOtp));
-        otp.setUsername(username);
+        otp.setUsername(user.getPhone());
         otp.setCreationDate(LocalDateTime.now());
         otp.setAttemptCount(0);
         otp.setStatus(OneTimePassword.OtpStatus.ACTIVE);
@@ -70,7 +79,7 @@ public class OneTimePasswordService {
 
         oneTimePasswordRepository.save(otp);
 
-        sendOtpNotification(username, rawOtp);
+        sendOtpNotification(user.getPhone(), rawOtp);
 
         return mapToDTO(otp);
     }
@@ -79,24 +88,10 @@ public class OneTimePasswordService {
         String username = oneTimePasswordDTO.getUsername();
         String otp = oneTimePasswordDTO.getOtp();
         OneTimePassword oneTimePassword = oneTimePasswordRepository.findByUsernameAndStatus(username, OneTimePassword.OtpStatus.ACTIVE)
-                .orElseThrow(() -> new IllegalArgumentException("Invalid OTP or username"));
+                .orElseThrow(() -> new OtpException(OtpStateCode.EXPIRED.getCode(), "Неверный код"));
 
-        Instant now = Instant.now();
-        if (oneTimePassword.getCreationDate().plus(expirationDuration).isBefore(ChronoLocalDateTime.from(now))) {
-            oneTimePassword.setStatus(OneTimePassword.OtpStatus.EXPIRED);
-            oneTimePasswordRepository.save(oneTimePassword);
-            throw new IllegalArgumentException("OTP has expired");
-        }
 
-        if (oneTimePassword.getAttemptCount() >= 3) {
-            oneTimePassword.setStatus(OneTimePassword.OtpStatus.EXPIRED);
-            oneTimePasswordRepository.save(oneTimePassword);
-            throw new IllegalArgumentException("OTP expired due to too many attempts");
-        }
-
-        if (!passwordEncoder.matches(otp, oneTimePassword.getOtp())) {
-            throw new IllegalArgumentException("Invalid OTP");
-        }
+        validateOtp(oneTimePassword, otp);
 
         oneTimePassword.setAttemptCount(oneTimePassword.getAttemptCount() + 1);
         oneTimePassword.setStatus(OneTimePassword.OtpStatus.USED);
@@ -107,7 +102,7 @@ public class OneTimePasswordService {
         String accessToken = jwtUtil.generateAccessToken(userDetails);
         String refreshToken = jwtUtil.generateRefreshToken(userDetails);
 
-        return new AuthenticationResponse(accessToken, refreshToken);
+        return new AuthenticationResponse(accessToken, refreshToken, oneTimePassword.getUser().getRole().getName().name());
     }
 
     private String generateRandomOtp() {
@@ -122,10 +117,9 @@ public class OneTimePasswordService {
         String url = "http://localhost:8090/notification/api/v1/telegram/send-message";
 
         HttpHeaders headers = new HttpHeaders();
-        headers.set("X-API-KEY", "example-api-key-1");
+        headers.set("X-API-KEY", telegramApiKey);
         headers.set("Content-Type", "application/json");
 
-        // Construct the message request
         Map<String, String> requestBody = new HashMap<>();
         requestBody.put("username", username);
         requestBody.put("message", otp);
@@ -134,11 +128,43 @@ public class OneTimePasswordService {
 
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, requestEntity, String.class);
 
-        // Check response or log it
         if (response.getStatusCode().is2xxSuccessful()) {
             log.info("OTP sent successfully to {}", username);
         } else {
             log.warn("Failed to send OTP to {}: {}", username, response.getStatusCode());
         }
+    }
+
+    public Optional<OneTimePassword> fetchOtpByFactoringIdForConfirmation(Long factoringApplicationId, OneTimePassword.OtpStatus otpStatus) {
+        return oneTimePasswordRepository.findByFactoringApplicationIdAndStatus(factoringApplicationId, otpStatus);
+    }
+
+    public void validateOtp(OneTimePassword oneTimePassword, String otp) {
+        Instant now = Instant.now();
+        if (oneTimePassword.getCreationDate().plus(expirationDuration).isBefore(LocalDateTime.now())) {
+            oneTimePassword.setStatus(OneTimePassword.OtpStatus.EXPIRED);
+            oneTimePasswordRepository.save(oneTimePassword);
+            throw new OtpException(OtpStateCode.EXPIRED.getCode(), "Истекло время действия кода");
+        }
+
+        if (oneTimePassword.getAttemptCount() >= MAX_ATTEMPT_COUNT) {
+            oneTimePasswordRepository.save(oneTimePassword);
+            throw new OtpException(OtpStateCode.REACHED_MAX_ATTEMPTS.getCode(), "Запросите новый код, слишком много попыток");
+        }
+
+        if (!passwordEncoder.matches(otp, oneTimePassword.getOtp())) {
+            oneTimePassword.setAttemptCount((oneTimePassword.getAttemptCount() != null ? oneTimePassword.getAttemptCount() : 0) + 1);
+            if (oneTimePassword.getAttemptCount() >= MAX_ATTEMPT_COUNT) {
+                oneTimePassword.setStatus(OneTimePassword.OtpStatus.REACHED_MAX_ATTEMPTS);
+            }
+            oneTimePasswordRepository.save(oneTimePassword);
+            throw new OtpException(OtpStateCode.NOT_MATCHED.getCode(), "ОТП код не совпадает");
+        }
+    }
+
+    public void confirm(OneTimePassword oneTimePassword) {
+        oneTimePassword.setAttemptCount((oneTimePassword.getAttemptCount() != null ? oneTimePassword.getAttemptCount() : 0) + 1);
+        oneTimePassword.setStatus(OneTimePassword.OtpStatus.USED);
+        oneTimePasswordRepository.save(oneTimePassword);
     }
 }

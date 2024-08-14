@@ -40,8 +40,12 @@ public class OneTimePassword {
     @Enumerated(EnumType.STRING)
     private OtpType otpType;
 
+    @ManyToOne
+    @JoinColumn(name = "factoring_application_id")
+    private FactoringApplication factoringApplication;
+
     public enum OtpStatus {
-        ACTIVE, USED, EXPIRED
+        ACTIVE, USED, EXPIRED, REACHED_MAX_ATTEMPTS
     }
 
     public enum OtpType {

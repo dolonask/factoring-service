@@ -59,7 +59,7 @@ public class RegistrationSecurityConfig{
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/public/**","/api/v1/auth/authenticate").permitAll()
+                        .requestMatchers("/public/**","/api/v1/auth/authenticate", "/error").permitAll()
                         .anyRequest().authenticated()
                 )
                 .logout(logout -> logout

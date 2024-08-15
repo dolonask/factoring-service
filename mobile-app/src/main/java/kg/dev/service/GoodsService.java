@@ -10,7 +10,8 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class GoodsService {
-    private FactoringApplicationGoodsRepository factoringApplicationGoodsRepository;
+
+    private final FactoringApplicationGoodsRepository factoringApplicationGoodsRepository;
 
 
     public FactoringApplicationGood save(FactoringApplicationGood factoringApplicationGood){

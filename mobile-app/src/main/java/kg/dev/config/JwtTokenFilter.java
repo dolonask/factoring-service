@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import kg.dev.JWTUtil;
 import kg.dev.model.ErrorResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -24,6 +25,7 @@ import java.io.IOException;
 
 
 @Component(value = "jwtRequestFilter")
+@Slf4j
 public class JwtTokenFilter extends OncePerRequestFilter {
 
     @Autowired
@@ -70,6 +72,7 @@ public class JwtTokenFilter extends OncePerRequestFilter {
             handleException(response, "JWT signature does not match", HttpServletResponse.SC_UNAUTHORIZED);
             return;
         } catch (Exception ex) {
+            log.error(ex.getMessage(), ex);
             handleException(response, "Invalid JWT token", HttpServletResponse.SC_UNAUTHORIZED);
             return;
         }

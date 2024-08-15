@@ -1,14 +1,19 @@
 package kg.dev.controller;
 
 
+import kg.dev.commonmodel.PageResponse;
+import kg.dev.entities.enums.FactoringApplicationStatus;
 import kg.dev.manager.FactoringApplicationManager;
 import kg.dev.model.FactoringApplicationDTO;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * Контроллер для поставщика
@@ -17,7 +22,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
  * Получения списка заявки на факторинг
  * */
 
-@ResponseStatus
+@RestController
 @RequestMapping("/api/v1/supplier")
 @RequiredArgsConstructor
 public class SupplierController {
@@ -27,5 +32,26 @@ public class SupplierController {
     @PostMapping("/factoring-application/create")
     public ResponseEntity<?> createFactoringApplication(@RequestBody FactoringApplicationDTO factoringApplication) {
         return manager.createApplication(factoringApplication);
+    }
+
+    @GetMapping("/factoring-application")
+    public ResponseEntity<PageResponse<FactoringApplicationDTO>> getFactoringApplications(
+            @RequestParam(required = false, value = "startDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
+            @RequestParam(required = false, value = "endDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate,
+            @RequestParam(value = "status", required = false) List<FactoringApplicationStatus> status,
+            @RequestParam(required = false, value = "page", defaultValue = "0") int page,
+            @RequestParam(required = false , value = "size", defaultValue = "10") int size) {
+
+        Pageable pageable = PageRequest.of(page, size);
+
+        PageResponse<FactoringApplicationDTO> applications = manager
+                .getFactoringApplicationsByDateAndStatus(startDate, endDate, status, pageable);
+
+        return ResponseEntity.ok(applications);
+    }
+
+    @GetMapping("/hi")
+    public ResponseEntity<?> handleSimple(){
+        return ResponseEntity.ok("OK");
     }
 }

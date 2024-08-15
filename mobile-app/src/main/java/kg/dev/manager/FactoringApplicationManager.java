@@ -1,5 +1,6 @@
 package kg.dev.manager;
 
+import kg.dev.commonmodel.PageResponse;
 import kg.dev.entities.*;
 import kg.dev.entities.enums.FactoringApplicationStatus;
 import kg.dev.entities.enums.UserMkkDataStatus;
@@ -15,13 +16,22 @@ import kg.dev.model.UserAuth;
 import kg.dev.service.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalTime;
+
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -35,6 +45,21 @@ public class FactoringApplicationManager {
     private final UserMkkDataService userMkkDataService;
     private final FactoringApplicationHistoryService factoringApplicationHistoryService;
 
+    public static final List<FactoringApplicationStatus> ALL_STATUSES = List.of(
+            FactoringApplicationStatus.CREATED,
+            FactoringApplicationStatus.NEEDS_CONFIGURATION,
+            FactoringApplicationStatus.WAITING_FOR_CONFIRMATION_CLIENT,
+            FactoringApplicationStatus.WAITING_FOR_CONFIRMATION_MKK,
+            FactoringApplicationStatus.APPROVED,
+            FactoringApplicationStatus.DUPLICATED,
+            FactoringApplicationStatus.CANCELLED,
+            FactoringApplicationStatus.REJECTED,
+            FactoringApplicationStatus.ON_HOLD,
+            FactoringApplicationStatus.COMPLETED,
+            FactoringApplicationStatus.IN_PROGRESS,
+            FactoringApplicationStatus.PROCESSING
+    );
+
     public ResponseEntity<?> createApplication(FactoringApplicationDTO factoringApplicationDTO) {
         FactoringApplication entity = FactoringApplicationMapper.toEntity(factoringApplicationDTO);
         entity.setActualStatus(FactoringApplicationStatus.CREATED);
@@ -45,6 +70,10 @@ public class FactoringApplicationManager {
             }
             goodsService.saveAll(entity.getGoods());
         }
+
+        entity.setFactoringNumber(String.valueOf(entity.getId()));
+        factoringApplicationService.save(entity);
+
         FactoringApplicationDTO dto = FactoringApplicationMapper.toDTO(entity);
         return ResponseEntity.ok(dto);
     }
@@ -209,5 +238,36 @@ public class FactoringApplicationManager {
         }
 
         throw new AuthException(HttpStatus.UNAUTHORIZED.value(), "Пользователь не авторизован");
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<FactoringApplicationDTO> getFactoringApplicationsByDateAndStatus(LocalDateTime startDate, LocalDateTime endDate, List<FactoringApplicationStatus> statuses, Pageable pageable) {
+        Long currentUserId = getCurrentUserId();
+
+        if (startDate == null) {
+            startDate = LocalDateTime.now().with(LocalTime.MIN);
+        }
+
+        if (endDate == null) {
+            endDate = LocalDateTime.now().plusDays(1).with(LocalTime.MIN);
+        }
+
+        if (statuses == null || statuses.isEmpty()) {
+            statuses = ALL_STATUSES;
+        }
+
+        Page<FactoringApplication> page = factoringApplicationService.findAll(currentUserId, startDate, endDate, statuses, pageable);
+
+        List<FactoringApplicationDTO> factoringApplicationDTOS = page.get().map(FactoringApplicationMapper::toDTO).collect(Collectors.toList());
+
+        Page<FactoringApplicationDTO> dtoPage = new PageImpl<>(factoringApplicationDTOS, pageable, page.getTotalElements());
+
+        return PageResponse.<FactoringApplicationDTO>builder()
+                .totalElements(dtoPage.getTotalElements())
+                .totalPages(dtoPage.getTotalPages())
+                .currentPage(dtoPage.getNumber())
+                .size(dtoPage.getSize())
+                .content(dtoPage.getContent())
+                .build();
     }
 }

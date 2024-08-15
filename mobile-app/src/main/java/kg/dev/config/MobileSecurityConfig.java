@@ -21,6 +21,8 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
 
+import javax.swing.*;
+
 @Configuration
 @EnableWebSecurity
 public class MobileSecurityConfig {
@@ -53,7 +55,7 @@ public class MobileSecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/public/**","/api/v1/otp/**").permitAll()
+                        .requestMatchers("/public/**","/api/v1/otp/**", "/error").permitAll()
                         .anyRequest().authenticated()
                 )
                 .logout(logout -> logout
@@ -61,8 +63,6 @@ public class MobileSecurityConfig {
                 );
 
         http = http.cors().and().csrf().disable();
-
-
 
         http.addFilterBefore(
                 jwtRequestFilter,

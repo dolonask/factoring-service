@@ -3,6 +3,8 @@ package kg.dev.entities;
 import jakarta.persistence.*;
 import kg.dev.entities.enums.FactoringApplicationStatus;
 import lombok.Data;
+import org.springframework.data.annotation.CreatedBy;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -10,13 +12,14 @@ import java.util.List;
 @Entity
 @Table(name = "factoring_applications")
 @Data
+@EntityListeners(AuditingEntityListener.class)
 public class FactoringApplication {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(unique = true, nullable = false)
+    @Column(unique = true, nullable = true)
     private String factoringNumber;
 
     @ManyToOne
@@ -52,6 +55,7 @@ public class FactoringApplication {
 
     @ManyToOne
     @JoinColumn(name = "created_by")
+    @CreatedBy
     private User createdBy;
 
 

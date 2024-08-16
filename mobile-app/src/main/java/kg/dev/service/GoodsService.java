@@ -21,4 +21,8 @@ public class GoodsService {
     public List<FactoringApplicationGood> saveAll(List<FactoringApplicationGood> goods) {
         return factoringApplicationGoodsRepository.saveAll(goods);
     }
+
+    public List<FactoringApplicationGood> fetchAllByIds(List<Long> factoringApplicationIds) {
+        return factoringApplicationGoodsRepository.findAllByFactoringApplicationIdIn(factoringApplicationIds);
+    }
 }

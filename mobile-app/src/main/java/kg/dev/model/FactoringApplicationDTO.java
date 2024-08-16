@@ -20,5 +20,5 @@ public class FactoringApplicationDTO {
     private LocalDateTime updatedAt;
     private List<GoodsDTO> goods;
     private SalesPointDTO salesPoint;
-    private double amount;
+    private Double amount;
 }

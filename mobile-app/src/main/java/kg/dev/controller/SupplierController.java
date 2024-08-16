@@ -38,14 +38,14 @@ public class SupplierController {
     public ResponseEntity<PageResponse<FactoringApplicationDTO>> getFactoringApplications(
             @RequestParam(required = false, value = "startDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
             @RequestParam(required = false, value = "endDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate,
-            @RequestParam(value = "status", required = false) List<FactoringApplicationStatus> status,
+            @RequestParam(value = "statuses", required = false) List<FactoringApplicationStatus> statuses,
             @RequestParam(required = false, value = "page", defaultValue = "0") int page,
             @RequestParam(required = false , value = "size", defaultValue = "10") int size) {
 
         Pageable pageable = PageRequest.of(page, size);
 
         PageResponse<FactoringApplicationDTO> applications = manager
-                .getFactoringApplicationsByDateAndStatus(startDate, endDate, status, pageable);
+                .getFactoringApplicationsByDateAndStatus(startDate, endDate, statuses, pageable);
 
         return ResponseEntity.ok(applications);
     }

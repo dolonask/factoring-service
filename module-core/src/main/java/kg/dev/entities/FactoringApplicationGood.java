@@ -12,9 +12,8 @@ public class FactoringApplicationGood {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
-    @JoinColumn(name = "id_factoring_applications")
-    private FactoringApplication factoringApplication;
+    @JoinColumn(name = "factoring_application_id")
+    private Long factoringApplicationId;
 
     @Column(name = "position")
     private int position;

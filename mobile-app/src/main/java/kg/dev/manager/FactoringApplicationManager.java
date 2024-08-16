@@ -29,7 +29,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalTime;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -66,7 +68,7 @@ public class FactoringApplicationManager {
         factoringApplicationService.save(entity);
         if (entity.getGoods() != null){
             for (FactoringApplicationGood good : entity.getGoods()) {
-                good.setFactoringApplication(entity);
+                good.setFactoringApplicationId(entity.getId());
             }
             goodsService.saveAll(entity.getGoods());
         }
@@ -74,7 +76,7 @@ public class FactoringApplicationManager {
         entity.setFactoringNumber(String.valueOf(entity.getId()));
         factoringApplicationService.save(entity);
 
-        FactoringApplicationDTO dto = FactoringApplicationMapper.toDTO(entity);
+        FactoringApplicationDTO dto = FactoringApplicationMapper.toDTO(entity, entity.getGoods());
         return ResponseEntity.ok(dto);
     }
 
@@ -106,7 +108,7 @@ public class FactoringApplicationManager {
 
         factoringApplicationService.save(factoringApplicationEntity);
 
-        FactoringApplicationDTO dto = FactoringApplicationMapper.toDTO(factoringApplicationEntity);
+        FactoringApplicationDTO dto = FactoringApplicationMapper.toDTO(factoringApplicationEntity, Collections.emptyList());
 
         return ResponseEntity.ok(dto);
     }
@@ -141,7 +143,9 @@ public class FactoringApplicationManager {
 
         factoringApplicationService.save(factoringApplicationEntity);
 
-        FactoringApplicationDTO dto = FactoringApplicationMapper.toDTO(factoringApplicationEntity);
+        List<FactoringApplicationGood> factoringApplicationGoods = goodsService.fetchAllByIds(List.of(factoringApplicationEntity.getId()));
+
+        FactoringApplicationDTO dto = FactoringApplicationMapper.toDTO(factoringApplicationEntity, factoringApplicationGoods);
 
         return ResponseEntity.ok(dto);
     }
@@ -257,8 +261,13 @@ public class FactoringApplicationManager {
         }
 
         Page<FactoringApplication> page = factoringApplicationService.findAll(currentUserId, startDate, endDate, statuses, pageable);
+        List<FactoringApplicationGood> factoringApplicationGoods = goodsService.fetchAllByIds(page.getContent().stream().map(FactoringApplication::getId).collect(Collectors.toList()));
+        Map<Long, List<FactoringApplicationGood>> applicationGoodsMap = factoringApplicationGoods.stream()
+                .collect(Collectors.groupingBy(FactoringApplicationGood::getFactoringApplicationId));
 
-        List<FactoringApplicationDTO> factoringApplicationDTOS = page.get().map(FactoringApplicationMapper::toDTO).collect(Collectors.toList());
+        List<FactoringApplicationDTO> factoringApplicationDTOS = page.get().map(e -> {
+            return FactoringApplicationMapper.toDTO(e, applicationGoodsMap.getOrDefault(e.getId(), Collections.emptyList()));
+        }).collect(Collectors.toList());
 
         Page<FactoringApplicationDTO> dtoPage = new PageImpl<>(factoringApplicationDTOS, pageable, page.getTotalElements());
 

@@ -60,11 +60,12 @@ public class FactoringApplication {
 
 
     @Column(name = "amount")
-    private Integer amount;
+    private Double amount;
 
     @ManyToOne
     @JoinColumn(name = "id_sales_point")
     private SalesPoint salesPoint;
+
 
     @Transient
     private List<FactoringApplicationGood> goods;

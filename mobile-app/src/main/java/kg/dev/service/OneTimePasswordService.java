@@ -5,18 +5,17 @@ import kg.dev.entities.FactoringApplication;
 import kg.dev.entities.OneTimePassword;
 import kg.dev.entities.User;
 import kg.dev.exception.OtpException;
+import kg.dev.exception.ValidationException;
 import kg.dev.model.AuthenticationResponse;
 import kg.dev.model.OneTimePasswordDTO;
 import kg.dev.model.OtpStateCode;
 import kg.dev.repository.OneTimePasswordRepository;
 import kg.dev.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -69,6 +68,17 @@ public class OneTimePasswordService {
         User user = userRepository.findByPhone(username)
                 .orElseThrow(() -> new UsernameNotFoundException("Пользователь не найден"));
 
+        if (user.getChatId() == null){
+            throw new ValidationException(HttpStatus.CONFLICT.value(), "У пользователя нет данных телеграм аккаунта");
+        }
+
+        Optional<OneTimePassword> currentOptional = oneTimePasswordRepository.findByUserIdAndStatus(user.getId(), OneTimePassword.OtpStatus.ACTIVE);
+
+        if (currentOptional.isPresent()) {
+            OneTimePassword currentOTP = currentOptional.get();
+            currentOTP.setStatus(OneTimePassword.OtpStatus.CANCELLED);
+            oneTimePasswordRepository.save(currentOTP);
+        }
         String rawOtp = generateRandomOtp();
         OneTimePassword otp = new OneTimePassword();
         otp.setOtp(passwordEncoder.encode(rawOtp));

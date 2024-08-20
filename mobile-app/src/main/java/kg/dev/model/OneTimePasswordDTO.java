@@ -13,9 +13,5 @@ import java.time.LocalDateTime;
 public class OneTimePasswordDTO {
     private String otp;
     private String username;
-    private LocalDateTime creationDate;
     private Integer attemptCount;
-    private OneTimePassword.OtpStatus status;
-    private LocalDateTime updateTime;
-    private OneTimePassword.OtpType otpType;
 }

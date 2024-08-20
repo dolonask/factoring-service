@@ -45,7 +45,7 @@ public class OneTimePassword {
     private FactoringApplication factoringApplication;
 
     public enum OtpStatus {
-        ACTIVE, USED, EXPIRED, REACHED_MAX_ATTEMPTS
+        ACTIVE, USED, EXPIRED, REACHED_MAX_ATTEMPTS, CANCELLED
     }
 
     public enum OtpType {

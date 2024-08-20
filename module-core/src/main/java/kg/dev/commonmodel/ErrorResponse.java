@@ -1,4 +1,4 @@
-package kg.dev.model;
+package kg.dev.commonmodel;
 
 public class ErrorResponse {
     private int statusCode;

@@ -30,6 +30,8 @@ public class UserMkkData {
 
     private Double creditAmountLimit;
 
+    private Double usedAmount;
+
     @Enumerated(EnumType.STRING)
     private UserMkkDataStatus actualStatus;
 }

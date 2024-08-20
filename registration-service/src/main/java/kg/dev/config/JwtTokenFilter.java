@@ -10,7 +10,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import kg.dev.JWTUtil;
 import kg.dev.model.ErrorResponse;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;

@@ -25,3 +25,8 @@ spring:
 
 telegram:
   x-api-key: ecd44aa2afa97a94d3327999
+
+
+notification:
+  service:
+    url: http://localhost:8090/notification/api/v1/telegram/send-message

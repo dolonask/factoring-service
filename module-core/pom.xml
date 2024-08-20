@@ -7,8 +7,10 @@
         <version>0.0.1-SNAPSHOT</version>
     </parent>
 
-    <artifactId>module-core</artifactId>
     <packaging>jar</packaging>
+    <groupId>kg.dev</groupId>
+    <artifactId>module-core</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
 
     <name>module-core</name>
     <url>http://maven.apache.org</url>
@@ -38,4 +40,25 @@
             <artifactId>commons-codec</artifactId>
         </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>repackage</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                        <configuration>
+                            <skip>true</skip>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
 </project>

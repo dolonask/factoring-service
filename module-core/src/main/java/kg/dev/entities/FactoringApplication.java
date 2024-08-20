@@ -70,6 +70,20 @@ public class FactoringApplication {
     @Transient
     private List<FactoringApplicationGood> goods;
 
+    @Column(name = "credit_period")
+    private Integer creditPeriod;
+
+    @Column(name = "credit_amount")
+    private Double creditAmount;
+
+    @Column(name = "overpay_amount")
+    private Double overpayAmount;
+
+    @Column(name = "start_date_credit")
+    private LocalDateTime startDateCredit;
+
+    @Column(name = "end_date_credit")
+    private LocalDateTime endDateCredit;
 
     @PrePersist
     protected void onCreate() {

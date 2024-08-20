@@ -2,6 +2,7 @@ package kg.dev.mapper;
 
 import kg.dev.entities.SalesPoint;
 import kg.dev.model.SalesPointDTO;
+import kg.dev.model.SearchSalesPointDTO;
 
 public class SalesPointMapper {
 

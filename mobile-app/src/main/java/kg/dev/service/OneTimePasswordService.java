@@ -1,6 +1,7 @@
 package kg.dev.service;
 
 import kg.dev.JWTUtil;
+import kg.dev.entities.FactoringApplication;
 import kg.dev.entities.OneTimePassword;
 import kg.dev.entities.User;
 import kg.dev.exception.OtpException;
@@ -50,6 +51,9 @@ public class OneTimePasswordService {
     @Value("${telegram.x-api-key}")
     private String telegramApiKey;
 
+    @Value("${notification.service.url}")
+    private String notificationServiceUrl;
+
     @Autowired
     public OneTimePasswordService(OneTimePasswordRepository oneTimePasswordRepository, UserRepository userRepository, JWTUtil jwtUtil, PasswordEncoder passwordEncoder, UserDetailsService userDetailsService, RestTemplate restTemplate) {
         this.oneTimePasswordRepository = oneTimePasswordRepository;
@@ -62,7 +66,6 @@ public class OneTimePasswordService {
 
     public OneTimePasswordDTO generateOtp(OneTimePasswordDTO oneTimePasswordDTO) {
         String username = oneTimePasswordDTO.getUsername();
-        OneTimePassword.OtpType otpType = oneTimePasswordDTO.getOtpType();
         User user = userRepository.findByPhone(username)
                 .orElseThrow(() -> new UsernameNotFoundException("Пользователь не найден"));
 
@@ -74,12 +77,12 @@ public class OneTimePasswordService {
         otp.setAttemptCount(0);
         otp.setStatus(OneTimePassword.OtpStatus.ACTIVE);
         otp.setUpdateTime(LocalDateTime.now());
-        otp.setOtpType(otpType);
+        otp.setOtpType(OneTimePassword.OtpType.AUTHENTICATION);
         otp.setUser(user);
 
         oneTimePasswordRepository.save(otp);
 
-        sendOtpNotification(user.getPhone(), rawOtp);
+        sendOtpNotification(user.getPhone(), "Ваш код для входа в мобильное приложение:" + rawOtp);
 
         return mapToDTO(otp);
     }
@@ -110,23 +113,22 @@ public class OneTimePasswordService {
     }
 
     private OneTimePasswordDTO mapToDTO(OneTimePassword otp) {
-        return new OneTimePasswordDTO(otp.getOtp(), otp.getUsername(), otp.getCreationDate(), otp.getAttemptCount(), otp.getStatus(), otp.getUpdateTime(), otp.getOtpType());
+        return new OneTimePasswordDTO(null, otp.getUsername(), 0);
     }
 
-    private void sendOtpNotification(String username, String otp) {
-        String url = "http://localhost:8090/notification/api/v1/telegram/send-message";
-
+    private void sendOtpNotification(String username, String message) {
         HttpHeaders headers = new HttpHeaders();
         headers.set("X-API-KEY", telegramApiKey);
         headers.set("Content-Type", "application/json");
 
+
         Map<String, String> requestBody = new HashMap<>();
         requestBody.put("username", username);
-        requestBody.put("message", otp);
+        requestBody.put("message", message);
 
         HttpEntity<Map<String, String>> requestEntity = new HttpEntity<>(requestBody, headers);
 
-        ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, requestEntity, String.class);
+        ResponseEntity<String> response = restTemplate.exchange(notificationServiceUrl, HttpMethod.POST, requestEntity, String.class);
 
         if (response.getStatusCode().is2xxSuccessful()) {
             log.info("OTP sent successfully to {}", username);
@@ -140,7 +142,6 @@ public class OneTimePasswordService {
     }
 
     public void validateOtp(OneTimePassword oneTimePassword, String otp) {
-        Instant now = Instant.now();
         if (oneTimePassword.getCreationDate().plus(expirationDuration).isBefore(LocalDateTime.now())) {
             oneTimePassword.setStatus(OneTimePassword.OtpStatus.EXPIRED);
             oneTimePasswordRepository.save(oneTimePassword);
@@ -166,5 +167,30 @@ public class OneTimePasswordService {
         oneTimePassword.setAttemptCount((oneTimePassword.getAttemptCount() != null ? oneTimePassword.getAttemptCount() : 0) + 1);
         oneTimePassword.setStatus(OneTimePassword.OtpStatus.USED);
         oneTimePasswordRepository.save(oneTimePassword);
+    }
+
+    public void generateConfirmOtp(FactoringApplication factoringApplication, User user) {
+        Optional<OneTimePassword> optionalOneTimePassword = fetchOtpByFactoringIdForConfirmation(factoringApplication.getId(), OneTimePassword.OtpStatus.ACTIVE);
+        if (optionalOneTimePassword.isPresent()) {
+            OneTimePassword oneTimePassword = optionalOneTimePassword.get();
+            oneTimePassword.setStatus(OneTimePassword.OtpStatus.CANCELLED);
+            oneTimePasswordRepository.save(oneTimePassword);
+        }
+
+        OneTimePassword otp = new OneTimePassword();
+        String rawOtp = generateRandomOtp();
+        otp.setOtp(passwordEncoder.encode(rawOtp));
+        otp.setUsername(user.getPhone());
+        otp.setCreationDate(LocalDateTime.now());
+        otp.setAttemptCount(0);
+        otp.setStatus(OneTimePassword.OtpStatus.ACTIVE);
+        otp.setUpdateTime(LocalDateTime.now());
+        otp.setOtpType(OneTimePassword.OtpType.CONFIRMATION);
+        otp.setUser(user);
+        otp.setFactoringApplication(factoringApplication);
+
+        oneTimePasswordRepository.save(otp);
+
+        sendOtpNotification(user.getPhone(), "Ваш код:+" + rawOtp + " для подтверждения заявки под номером:" + factoringApplication.getFactoringNumber() + " на сумму:" + factoringApplication.getCreditAmount());
     }
 }

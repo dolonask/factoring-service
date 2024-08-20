@@ -2,6 +2,7 @@ package kg.dev.entities;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
@@ -11,6 +12,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "suppliers")
 @Data
+@NoArgsConstructor
 public class Supplier {
 
     @Id
@@ -35,4 +37,8 @@ public class Supplier {
     private LocalDateTime dateOfRegistration;
 
     private String bankRequisite;
+
+    public Supplier(Long id) {
+        this.id = id;
+    }
 }

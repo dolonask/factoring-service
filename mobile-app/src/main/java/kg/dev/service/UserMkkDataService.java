@@ -8,6 +8,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class UserMkkDataService {
@@ -19,5 +21,9 @@ public class UserMkkDataService {
 
     public UserMkkData findByUserIdAndMkkId(Long userId, Long mkkId, UserMkkDataStatus userMkkDataStatus) {
         return userMkkDataRepository.findByUserIdAndMkkIdAndActualStatus(userId, mkkId, userMkkDataStatus).orElseThrow(()-> new ResourceNotFoundException(HttpStatus.NOT_FOUND.value(), "Отсутствует привязка клиента с кредитной организацией"));
+    }
+
+    public List<UserMkkData> findAllActiveByUserId(Long currentUserId) {
+        return userMkkDataRepository.findAllByUserIdAndActualStatus(currentUserId, UserMkkDataStatus.ACTIVE);
     }
 }

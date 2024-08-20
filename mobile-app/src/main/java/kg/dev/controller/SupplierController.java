@@ -4,7 +4,9 @@ package kg.dev.controller;
 import kg.dev.commonmodel.PageResponse;
 import kg.dev.entities.enums.FactoringApplicationStatus;
 import kg.dev.manager.FactoringApplicationManager;
+import kg.dev.manager.SalesPointManager;
 import kg.dev.model.FactoringApplicationDTO;
+import kg.dev.model.SalesPointDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -28,6 +30,7 @@ import java.util.List;
 public class SupplierController {
 
     private final FactoringApplicationManager manager;
+    private final SalesPointManager salesPointManager;
 
     @PostMapping("/factoring-application/create")
     public ResponseEntity<?> createFactoringApplication(@RequestBody FactoringApplicationDTO factoringApplication) {
@@ -50,8 +53,9 @@ public class SupplierController {
         return ResponseEntity.ok(applications);
     }
 
-    @GetMapping("/hi")
-    public ResponseEntity<?> handleSimple(){
-        return ResponseEntity.ok("OK");
+    @GetMapping("/sales-point/search")
+    public PageResponse<SalesPointDTO> search(@RequestParam(required = false, value = "searchPhrase", defaultValue = "") String searchParam, @RequestParam(required = false, value = "page", defaultValue = "0") int page,
+                                              @RequestParam(required = false , value = "size", defaultValue = "10") int size){
+        return salesPointManager.search(searchParam, page, size);
     }
 }

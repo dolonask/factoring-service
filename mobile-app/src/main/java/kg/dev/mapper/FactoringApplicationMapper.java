@@ -2,6 +2,7 @@ package kg.dev.mapper;
 
 import kg.dev.entities.FactoringApplication;
 import kg.dev.entities.FactoringApplicationGood;
+import kg.dev.model.CreditDTO;
 import kg.dev.model.FactoringApplicationDTO;
 import kg.dev.model.GoodsDTO;
 
@@ -22,6 +23,16 @@ public class FactoringApplicationMapper {
         dto.setCreatedAt(entity.getCreatedAt());
         dto.setUpdatedAt(entity.getUpdatedAt());
         dto.setAmount(entity.getAmount());
+
+        if (entity.getCreditAmount() != null){
+            CreditDTO creditDTO = new CreditDTO();
+            creditDTO.setAmount(entity.getCreditAmount());
+            creditDTO.setOverPaymentAmount(entity.getOverpayAmount());
+            creditDTO.setStartDate(entity.getStartDateCredit());
+            creditDTO.setEndDate(entity.getEndDateCredit());
+            creditDTO.setDays(entity.getCreditPeriod());
+            dto.setCredit(creditDTO);
+        }
 
         if (goods != null) {
             List<GoodsDTO> goodDtos = goods.stream()

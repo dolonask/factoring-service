@@ -38,6 +38,8 @@ public class Supplier {
 
     private String bankRequisite;
 
+    private String agreementFileId;
+
     public Supplier(Long id) {
         this.id = id;
     }

@@ -14,4 +14,5 @@ public class MkkDto {
     private String certificateNumber;
     private String founder;
     private String phoneNumbers;
+    private String agreementFileId;
 }

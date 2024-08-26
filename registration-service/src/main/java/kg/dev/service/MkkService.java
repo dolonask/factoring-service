@@ -35,6 +35,7 @@ public class MkkService {
             mkk.setCertificateNumber(mkkDto.getCertificateNumber());
             mkk.setFounder(mkkDto.getFounder());
             mkk.setPhoneNumbers(mkkDto.getPhoneNumbers());
+            mkk.setAgreementFileId(mkkDto.getAgreementFileId());
             Mkk updatedMkk = mkkRepository.save(mkk);
             return convertToDto(updatedMkk);
         }
@@ -63,6 +64,8 @@ public class MkkService {
         mkk.setDateOfRegistration(mkkDto.getDateOfRegistration());
         mkk.setCertificateNumber(mkkDto.getCertificateNumber());
         mkk.setFounder(mkkDto.getFounder());
+        mkk.setPhoneNumbers(mkkDto.getPhoneNumbers());
+        mkk.setAgreementFileId(mkkDto.getAgreementFileId());
         return mkk;
     }
 
@@ -76,6 +79,7 @@ public class MkkService {
         mkkDto.setCertificateNumber(mkk.getCertificateNumber());
         mkkDto.setFounder(mkk.getFounder());
         mkkDto.setPhoneNumbers(mkk.getPhoneNumbers());
+        mkkDto.setAgreementFileId(mkk.getAgreementFileId());
         return mkkDto;
     }
 }

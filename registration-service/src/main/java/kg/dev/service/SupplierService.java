@@ -64,6 +64,7 @@ public class SupplierService {
         supplier.setAddress(supplierDto.getAddress());
         supplier.setDateOfRegistration(supplierDto.getDateOfRegistration());
         supplier.setBankRequisite(supplierDto.getBankRequisite());
+        supplier.setAgreementFileId(supplierDto.getAgreementFileId());
         return supplier;
     }
 
@@ -76,6 +77,7 @@ public class SupplierService {
         supplierDto.setAddress(supplier.getAddress());
         supplierDto.setDateOfRegistration(supplier.getDateOfRegistration());
         supplierDto.setBankRequisite(supplier.getBankRequisite());
+        supplierDto.setAgreementFileId(supplier.getAgreementFileId());
         return supplierDto;
     }
 }

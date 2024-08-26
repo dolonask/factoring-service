@@ -17,4 +17,5 @@ public class SupplierDto {
     private String address;
     private String bankRequisite;
     private LocalDateTime dateOfRegistration;
+    private String agreementFileId;
 }

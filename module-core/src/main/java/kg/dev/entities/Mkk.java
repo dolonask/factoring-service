@@ -30,4 +30,6 @@ public class Mkk {
 
     private String founder;
     private String phoneNumbers;
+
+    private String agreementFileId;
 }

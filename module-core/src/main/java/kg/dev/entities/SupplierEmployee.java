@@ -3,6 +3,8 @@ package kg.dev.entities;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import org.springframework.data.annotation.CreatedBy;
+import org.springframework.data.annotation.LastModifiedBy;
 
 import java.time.LocalDateTime;
 
@@ -33,6 +35,16 @@ public class SupplierEmployee {
 
     @Column(name = "is_active", nullable = false)
     private Boolean isActive;
+
+    @ManyToOne
+    @JoinColumn(name = "created_by")
+    @CreatedBy
+    private User createdBy;
+
+    @ManyToOne
+    @JoinColumn(name = "updated_by")
+    @LastModifiedBy
+    private User updatedBy;
 
     @PrePersist
     protected void onCreate() {

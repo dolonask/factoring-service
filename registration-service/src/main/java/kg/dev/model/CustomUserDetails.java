@@ -1,15 +1,26 @@
 package kg.dev.model;
 
+import lombok.Data;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
 
+@Data
 public class CustomUserDetails implements UserDetails {
+    private Long userId;
     private String username;
     private String password;
     private String roleName;
     private Collection<? extends GrantedAuthority> authorities;
+
+    public CustomUserDetails(Long userId, String username, String password, String roleName, Collection<? extends GrantedAuthority> authorities) {
+        this.userId = userId;
+        this.username = username;
+        this.password = password;
+        this.roleName = roleName;
+        this.authorities = authorities;
+    }
 
     public CustomUserDetails(String username, String password, String roleName,
                              Collection<? extends GrantedAuthority> authorities) {

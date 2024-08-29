@@ -3,6 +3,8 @@ package kg.dev.entities;
 import jakarta.persistence.*;
 import kg.dev.entities.enums.UserMkkDataStatus;
 import lombok.Data;
+import org.springframework.data.annotation.CreatedBy;
+import org.springframework.data.annotation.LastModifiedBy;
 
 import java.time.LocalDateTime;
 
@@ -45,6 +47,16 @@ public class UserMkkData {
 
     @ManyToOne
     private DataFile agreementFile;
+
+    @ManyToOne
+    @JoinColumn(name = "created_by")
+    @CreatedBy
+    private User createdBy;
+
+    @ManyToOne
+    @JoinColumn(name = "updated_by")
+    @LastModifiedBy
+    private User updatedBy;
 
     @Transient
     private Mkk mkk;

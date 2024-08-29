@@ -1,6 +1,9 @@
 package kg.dev.controller;
 
 import kg.dev.JWTUtil;
+import kg.dev.entities.UserRole;
+import kg.dev.entities.enums.RoleName;
+import kg.dev.exceptions.AuthException;
 import kg.dev.exceptions.EntityNotFoundException;
 import kg.dev.model.AuthenticationRequest;
 import kg.dev.model.AuthenticationResponse;
@@ -59,6 +62,10 @@ public class AuthenticationController {
         if (userDetails instanceof CustomUserDetails) {
             CustomUserDetails customUserDetails = (CustomUserDetails) userDetails;
             String roleName = customUserDetails.getRoleName();
+
+            if(!RoleName.ADMIN.name().equals(roleName)){
+                throw new AuthException(HttpStatus.FORBIDDEN.value(), "Доступ запрещен");
+            }
 
             final String accessToken = jwtUtil.generateAccessToken(userDetails);
             final String refreshToken = jwtUtil.generateRefreshToken(userDetails);

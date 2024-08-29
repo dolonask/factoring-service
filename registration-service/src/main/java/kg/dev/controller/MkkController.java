@@ -2,12 +2,12 @@ package kg.dev.controller;
 
 import kg.dev.model.EmployeeDTO;
 import kg.dev.model.MkkDto;
+import kg.dev.model.MkkEmployeeDTO;
 import kg.dev.service.MkkEmployeeService;
 import kg.dev.service.MkkService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -57,8 +57,13 @@ public class MkkController {
         return ResponseEntity.ok(mkks);
     }
 
+    @PostMapping("/employees")
+    public ResponseEntity<?> createEmployees(@RequestBody MkkEmployeeDTO employeeDTO) {
+        return mkkEmployeeService.createEmployees(employeeDTO);
+    }
+
     @PostMapping("/employee")
-    public ResponseEntity<?> createEmployee(@RequestBody EmployeeDTO employeeDTO) {
+    public ResponseEntity<?> createEmployee(@RequestBody EmployeeDTO employeeDTO){
         return mkkEmployeeService.createEmployee(employeeDTO);
     }
 }

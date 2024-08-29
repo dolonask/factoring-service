@@ -2,6 +2,7 @@ package kg.dev.controller;
 
 import kg.dev.model.EmployeeDTO;
 import kg.dev.model.SupplierDto;
+import kg.dev.model.SupplierEmployeeDTO;
 import kg.dev.service.SupplierEmployeeService;
 import kg.dev.service.SupplierService;
 import lombok.RequiredArgsConstructor;
@@ -60,5 +61,10 @@ public class SupplierController {
     @PostMapping("/create/employee")
     public ResponseEntity<?> createEmployee(@RequestBody EmployeeDTO employeeDTO){
         return supplierEmployeeService.createEmployee(employeeDTO);
+    }
+
+    @PostMapping("/create/employees")
+    public ResponseEntity<?> createEmployees(@RequestBody SupplierEmployeeDTO supplierEmployeeDTO){
+        return supplierEmployeeService.createEmployees(supplierEmployeeDTO);
     }
 }

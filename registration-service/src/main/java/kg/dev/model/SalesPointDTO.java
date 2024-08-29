@@ -10,10 +10,7 @@ import lombok.NoArgsConstructor;
 public class SalesPointDTO {
     private Long id;
     private String name;
-    private String city;
-    private String location;
-    private String street;
-    private String houseNumber;
-    private String latLon;
-    private Long userId;
+    private ClientDTO client;
+    private AddressDTO address;
+    private SpecDTO spec;
 }

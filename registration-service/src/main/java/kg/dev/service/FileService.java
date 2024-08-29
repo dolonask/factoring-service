@@ -1,6 +1,6 @@
 package kg.dev.service;
 
-import kg.dev.entities.UserFile;
+import kg.dev.entities.DataFile;
 import kg.dev.repository.UserFileRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -13,7 +13,7 @@ public class FileService {
 
 
     public void saveUserFile(String fileId, String contentType, String originalFilename){
-        UserFile userFile = new UserFile();
+        DataFile userFile = new DataFile();
         userFile.setFileId(fileId);
         userFile.setContentType(contentType);
         userFile.setFileName(originalFilename);

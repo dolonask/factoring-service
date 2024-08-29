@@ -23,7 +23,7 @@ public class SupplierEmployeeMapper {
         return supplierEmployee;
     }
 
-    public static EmployeeDTO toDto(SupplierEmployee entity, User user) {
+    public static EmployeeDTO toDto(SupplierEmployee entity) {
         if (entity == null) {
             return null;
         }
@@ -36,8 +36,9 @@ public class SupplierEmployeeMapper {
         employeeDTO.setUpdatedAt(entity.getUpdatedAt());
         employeeDTO.setDeletedAt(entity.getDeletedAt());
         employeeDTO.setActive(entity.getIsActive());
-        employeeDTO.setUsername(user.getUsername());
-        employeeDTO.setEmail(user.getEmail());
+        employeeDTO.setUsername(entity.getUsername());
+        employeeDTO.setEmail(entity.getEmail());
+        employeeDTO.setName(entity.getName());
 
         return employeeDTO;
     }

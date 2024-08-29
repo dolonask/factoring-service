@@ -14,8 +14,11 @@ public class SupplierDto {
     private String name;
     private String email;
     private String phone;
-    private String address;
+    private AddressDTO address;
     private String bankRequisite;
+    private BankInfoDTO bankInfo;
     private LocalDateTime dateOfRegistration;
-    private String agreementFileId;
+    private FileDTO agreementFile;
+    private LocalDateTime agreementStartDate;
+    private LocalDateTime agreementEndDate;
 }

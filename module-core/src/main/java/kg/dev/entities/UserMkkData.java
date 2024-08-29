@@ -34,4 +34,21 @@ public class UserMkkData {
 
     @Enumerated(EnumType.STRING)
     private UserMkkDataStatus actualStatus;
+
+    private Integer maxPeriod;
+    private Integer minPeriod;
+    private Double percentage;
+    private String contractNumber;
+    private String secretWord;
+    private LocalDateTime contractStartTime;
+    private LocalDateTime contractEndTime;
+
+    @ManyToOne
+    private DataFile agreementFile;
+
+    @Transient
+    private Mkk mkk;
+
+    @Transient
+    private User user;
 }

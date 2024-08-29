@@ -44,4 +44,13 @@ public class SupplierEmployee {
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
     }
+
+    @Transient
+    private String name;
+
+    @Transient
+    private String email;
+
+    @Transient
+    private String username;
 }

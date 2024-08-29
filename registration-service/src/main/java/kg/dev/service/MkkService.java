@@ -1,14 +1,21 @@
 package kg.dev.service;
 
 import kg.dev.entities.Mkk;
+import kg.dev.entities.Region;
+import kg.dev.exceptions.EntityNotFoundException;
+import kg.dev.mapper.FileDataMapper;
+import kg.dev.model.AddressDTO;
 import kg.dev.model.MkkDto;
+import kg.dev.model.RegionDTO;
 import kg.dev.repository.MkkRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import java.io.File;
 import java.util.Optional;
 
 @Service
@@ -29,13 +36,11 @@ public class MkkService {
         if (mkkOptional.isPresent()) {
             Mkk mkk = mkkOptional.get();
             mkk.setName(mkkDto.getName());
-            mkk.setEmail(mkkDto.getEmail());
-            mkk.setAddress(mkkDto.getAddress());
             mkk.setDateOfRegistration(mkkDto.getDateOfRegistration());
             mkk.setCertificateNumber(mkkDto.getCertificateNumber());
-            mkk.setFounder(mkkDto.getFounder());
-            mkk.setPhoneNumbers(mkkDto.getPhoneNumbers());
-            mkk.setAgreementFileId(mkkDto.getAgreementFileId());
+            mkk.setFounderName(mkkDto.getFounder());
+            mkk.setPhoneNumbers(mkkDto.getPhoneNumber());
+            mkk.setAgreementFile(FileDataMapper.toEntity(mkkDto.getAgreementFile()));
             Mkk updatedMkk = mkkRepository.save(mkk);
             return convertToDto(updatedMkk);
         }
@@ -56,16 +61,28 @@ public class MkkService {
         return mkkPage.map(this::convertToDto);
     }
 
+    public Mkk findById(Long mkkId) {
+        return mkkRepository.findById(mkkId).orElseThrow(() -> new EntityNotFoundException(HttpStatus.NOT_FOUND.value(), "Нет данных о микрокредитной компании: " + mkkId));
+    }
+
     private Mkk convertToEntity(MkkDto mkkDto) {
         Mkk mkk = new Mkk();
         mkk.setName(mkkDto.getName());
-        mkk.setEmail(mkkDto.getEmail());
-        mkk.setAddress(mkkDto.getAddress());
         mkk.setDateOfRegistration(mkkDto.getDateOfRegistration());
         mkk.setCertificateNumber(mkkDto.getCertificateNumber());
-        mkk.setFounder(mkkDto.getFounder());
-        mkk.setPhoneNumbers(mkkDto.getPhoneNumbers());
-        mkk.setAgreementFileId(mkkDto.getAgreementFileId());
+        mkk.setFounderName(mkkDto.getFounder());
+        mkk.setPhoneNumbers(mkkDto.getPhoneNumber());
+        if (mkkDto.getAgreementFile() != null) {
+            mkk.setAgreementFile(FileDataMapper.toEntity(mkkDto.getAgreementFile()));
+        }
+
+        if (mkkDto.getAddress() != null) {
+            mkk.setAddress(mkkDto.getAddress().getAddress());
+            mkk.setLocation(mkkDto.getAddress().getLocation());
+            if (mkkDto.getAddress().getRegion() != null && mkkDto.getAddress().getRegion().getId() != null) {
+                mkk.setRegion(new Region(mkkDto.getAddress().getRegion().getId()));
+            }
+        }
         return mkk;
     }
 
@@ -73,13 +90,18 @@ public class MkkService {
         MkkDto mkkDto = new MkkDto();
         mkkDto.setId(mkk.getId());
         mkkDto.setName(mkk.getName());
-        mkkDto.setEmail(mkk.getEmail());
-        mkkDto.setAddress(mkk.getAddress());
         mkkDto.setDateOfRegistration(mkk.getDateOfRegistration());
         mkkDto.setCertificateNumber(mkk.getCertificateNumber());
-        mkkDto.setFounder(mkk.getFounder());
-        mkkDto.setPhoneNumbers(mkk.getPhoneNumbers());
-        mkkDto.setAgreementFileId(mkk.getAgreementFileId());
+        mkkDto.setFounder(mkk.getFounderName());
+        mkkDto.setPhoneNumber(mkk.getPhoneNumbers());
+        AddressDTO addressDTO = new AddressDTO();
+        addressDTO.setAddress(mkk.getAddress());
+        addressDTO.setLocation(mkk.getLocation());
+        if (addressDTO.getRegion() != null){
+            addressDTO.setRegion(new RegionDTO(mkk.getRegion().getId(), mkk.getRegion().getName()));
+        }
+        mkkDto.setAddress(addressDTO);
+        mkkDto.setAgreementFile(FileDataMapper.toDto(mkk.getAgreementFile()));
         return mkkDto;
     }
 }

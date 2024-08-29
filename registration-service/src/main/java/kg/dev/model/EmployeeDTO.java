@@ -10,7 +10,6 @@ public class EmployeeDTO {
     private Long userId;
     private String name;
     private String username;
-    private String password;
     private String email;
     private Long organizationId;
     private LocalDateTime createdAt;

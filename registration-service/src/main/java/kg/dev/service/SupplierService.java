@@ -1,6 +1,9 @@
 package kg.dev.service;
 
+import kg.dev.entities.Region;
 import kg.dev.entities.Supplier;
+import kg.dev.exceptions.EntityNotFoundException;
+import kg.dev.mapper.FileDataMapper;
 import kg.dev.model.EmployeeDTO;
 import kg.dev.model.SupplierDto;
 import kg.dev.repository.SupplierRepository;
@@ -8,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
@@ -33,7 +37,13 @@ public class SupplierService {
             supplier.setName(supplierDto.getName());
             supplier.setEmail(supplierDto.getEmail());
             supplier.setPhone(supplierDto.getPhone());
-            supplier.setAddress(supplierDto.getAddress());
+            if (supplierDto.getAddress() != null) {
+                supplier.setAddress(supplierDto.getAddress().getAddress());
+                supplier.setLocation(supplierDto.getAddress().getLocation());
+                if (supplierDto.getAddress().getRegion() != null && supplierDto.getAddress().getRegion().getId() != null) {
+                    supplier.setRegion(new Region(supplierDto.getAddress().getRegion().getId()));
+                }
+            }
             supplier.setDateOfRegistration(supplierDto.getDateOfRegistration());
             supplier.setBankRequisite(supplierDto.getBankRequisite());
             Supplier updatedSupplier = supplierRepository.save(supplier);
@@ -61,10 +71,17 @@ public class SupplierService {
         supplier.setName(supplierDto.getName());
         supplier.setEmail(supplierDto.getEmail());
         supplier.setPhone(supplierDto.getPhone());
-        supplier.setAddress(supplierDto.getAddress());
         supplier.setDateOfRegistration(supplierDto.getDateOfRegistration());
         supplier.setBankRequisite(supplierDto.getBankRequisite());
-        supplier.setAgreementFileId(supplierDto.getAgreementFileId());
+        supplier.setAgreementFile(FileDataMapper.toEntity(supplierDto.getAgreementFile()));
+        if (supplierDto.getAddress() != null) {
+            supplier.setAddress(supplierDto.getAddress().getAddress());
+            supplier.setLocation(supplierDto.getAddress().getLocation());
+            if (supplierDto.getAddress().getRegion() != null && supplierDto.getAddress().getRegion().getId() != null) {
+                supplier.setRegion(new Region(supplierDto.getAddress().getRegion().getId()));
+            }
+        }
+
         return supplier;
     }
 
@@ -74,10 +91,13 @@ public class SupplierService {
         supplierDto.setName(supplier.getName());
         supplierDto.setEmail(supplier.getEmail());
         supplierDto.setPhone(supplier.getPhone());
-        supplierDto.setAddress(supplier.getAddress());
         supplierDto.setDateOfRegistration(supplier.getDateOfRegistration());
         supplierDto.setBankRequisite(supplier.getBankRequisite());
-        supplierDto.setAgreementFileId(supplier.getAgreementFileId());
+        supplierDto.setAgreementFile(FileDataMapper.toDto(supplier.getAgreementFile()));
         return supplierDto;
+    }
+
+    public Supplier findById(Long organizationId) {
+        return supplierRepository.findById(organizationId).orElseThrow(() -> new EntityNotFoundException(HttpStatus.NOT_FOUND.value(), "Нет данных о компании поставщике: " + organizationId));
     }
 }

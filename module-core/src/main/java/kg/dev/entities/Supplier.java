@@ -31,14 +31,20 @@ public class Supplier {
 
     private String location;
 
-    private String region;
 
     @Column(nullable = false)
     private LocalDateTime dateOfRegistration;
 
     private String bankRequisite;
 
-    private String agreementFileId;
+    @ManyToOne
+    private DataFile agreementFile;
+
+    private LocalDateTime agreementStartDate;
+    private LocalDateTime agreementEndDate;
+
+    @ManyToOne
+    private Region region;
 
     public Supplier(Long id) {
         this.id = id;

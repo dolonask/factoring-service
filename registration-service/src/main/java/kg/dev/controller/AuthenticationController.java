@@ -1,8 +1,10 @@
 package kg.dev.controller;
 
 import kg.dev.JWTUtil;
+import kg.dev.exceptions.EntityNotFoundException;
 import kg.dev.model.AuthenticationRequest;
 import kg.dev.model.AuthenticationResponse;
+import kg.dev.model.CustomUserDetails;
 import kg.dev.model.RefreshTokenRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,33 +37,42 @@ public class AuthenticationController {
     private PasswordEncoder passwordEncoder;
 
     @PostMapping("/authenticate")
-    public ResponseEntity<?> createAuthenticationToken(@RequestBody AuthenticationRequest authenticationRequest) {
+    public ResponseEntity<AuthenticationResponse> createAuthenticationToken(@RequestBody AuthenticationRequest authenticationRequest) {
         log.info("Received authentication request: {}", authenticationRequest);
         try {
             authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(authenticationRequest.getUsername(), authenticationRequest.getPassword())
             );
         } catch (BadCredentialsException e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Incorrect username or password");
+            throw e;
         } catch (UsernameNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User does not exist");
+            throw e;
         }
 
         final UserDetails userDetails;
         try {
             userDetails = userDetailsService.loadUserByUsername(authenticationRequest.getUsername());
         } catch (UsernameNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User does not exist");
+            throw new EntityNotFoundException(HttpStatus.UNPROCESSABLE_ENTITY.value(), "Username not found");
         }
 
-        final String accessToken = jwtUtil.generateAccessToken(userDetails);
-        final String refreshToken = jwtUtil.generateRefreshToken(userDetails);
+        if (userDetails instanceof CustomUserDetails) {
+            CustomUserDetails customUserDetails = (CustomUserDetails) userDetails;
+            String roleName = customUserDetails.getRoleName();
 
-        return ResponseEntity.ok(new AuthenticationResponse(accessToken, refreshToken));
+            final String accessToken = jwtUtil.generateAccessToken(userDetails);
+            final String refreshToken = jwtUtil.generateRefreshToken(userDetails);
+
+            AuthenticationResponse authResponse = new AuthenticationResponse(accessToken, refreshToken, roleName);
+
+            return ResponseEntity.ok(authResponse);
+        } else {
+            throw new RuntimeException("Что-то пошло не так");
+        }
     }
 
     @PostMapping("/refresh-token")
-    public ResponseEntity<?> refreshToken(@RequestBody RefreshTokenRequest refreshTokenRequest) {
+    public ResponseEntity<AuthenticationResponse> refreshToken(@RequestBody RefreshTokenRequest refreshTokenRequest) {
         String refreshToken = refreshTokenRequest.getRefreshToken();
         String username = jwtUtil.extractUsername(refreshToken);
         UserDetails userDetails = userDetailsService.loadUserByUsername(username);

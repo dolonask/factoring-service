@@ -17,19 +17,20 @@ public class Mkk {
     @Column(nullable = false)
     private String name;
 
-    @Column(nullable = false, unique = true)
-    private String email;
-
-    @Column(nullable = false)
     private String address;
+    private String location;
 
     @Column(nullable = false)
     private LocalDateTime dateOfRegistration;
 
     private String certificateNumber;
 
-    private String founder;
+    private String founderName;
     private String phoneNumbers;
 
-    private String agreementFileId;
+    @ManyToOne
+    private Region region;
+
+    @ManyToOne
+    private DataFile agreementFile;
 }

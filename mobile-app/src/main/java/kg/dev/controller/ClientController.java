@@ -26,12 +26,12 @@ public class ClientController {
     private final ProfileManager profileManager;
 
     @PostMapping("/factoring-application/confirm")
-    public ResponseEntity<?> confirmFactoringApplication(@RequestBody ClientApplicationConfirmDTO confirmDTO){
+    public ResponseEntity<FactoringApplicationDTO> confirmFactoringApplication(@RequestBody ClientApplicationConfirmDTO confirmDTO){
         return manager.confirmApplication(confirmDTO);
     }
 
     @PostMapping("/factoring-application/configure")
-    public ResponseEntity<?> configureFactoringApplication(@RequestBody ClientApplicationConfirmDTO confirmDTO){
+    public ResponseEntity<FactoringApplicationDTO> configureFactoringApplication(@RequestBody ClientApplicationConfirmDTO confirmDTO){
      return manager.configureApplication(confirmDTO);
     }
 
@@ -55,4 +55,15 @@ public class ClientController {
     public ResponseEntity<ProfileDTO> getProfile(){
         return profileManager.getProfile();
     }
+
+    @PostMapping("/factoring-application/reject")
+    public ResponseEntity<FactoringApplicationDTO> cancelFactoringApplication(@RequestBody ClientApplicationConfirmDTO confirmDTO){
+        return  manager.cancel(confirmDTO.getFactoringApplicationId());
+    }
+
+    @GetMapping("/factoring-application/{factoringApplicationId}")
+    public ResponseEntity<FactoringApplicationDTO> findById(@PathVariable Long factoringApplicationId){
+        return manager.fetchById(factoringApplicationId);
+    }
+
 }

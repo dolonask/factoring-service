@@ -34,7 +34,7 @@ public class FactoringApplicationMapper {
             dto.setCredit(creditDTO);
         }
 
-        if (goods != null) {
+        if (goods != null && !goods.isEmpty()) {
             List<GoodsDTO> goodDtos = goods.stream()
                     .map(GoodsMapper::toDTO)
                     .collect(Collectors.toList());
@@ -44,6 +44,11 @@ public class FactoringApplicationMapper {
         if (entity.getSalesPoint() != null) {
             dto.setSalesPoint(SalesPointMapper.toDTO(entity.getSalesPoint()));
         }
+
+        if (entity.getSupplier() != null){
+            dto.setSupplier(SupplierMapper.toDto(entity.getSupplier()));
+        }
+
         return dto;
     }
 

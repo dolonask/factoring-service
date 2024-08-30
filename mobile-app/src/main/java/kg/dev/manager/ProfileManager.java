@@ -1,11 +1,13 @@
 package kg.dev.manager;
 
 import kg.dev.entities.Mkk;
+import kg.dev.entities.User;
 import kg.dev.entities.UserMkkData;
 import kg.dev.model.ProfileDTO;
 import kg.dev.model.UserMkkDTOLimits;
 import kg.dev.service.MkkService;
 import kg.dev.service.UserMkkDataService;
+import kg.dev.service.UserService;
 import kg.dev.utils.AuthUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -21,9 +23,12 @@ public class ProfileManager {
 
     private final UserMkkDataService userMkkDataService;
     private final MkkService mkkService;
+    private final UserService userService;
 
     public ResponseEntity<ProfileDTO> getProfile() {
         Long currentUserId = AuthUtil.getCurrentUserId();
+        User user = userService.findById(currentUserId);
+
         List<UserMkkData> allActiveByUserId = userMkkDataService.findAllActiveByUserId(currentUserId);
         List<Mkk> mkks = mkkService.fetchAllById(allActiveByUserId.stream().map(UserMkkData::getMkkId).collect(Collectors.toList()));
         Map<Long, String> mkkIdToNameMap = mkks.stream()
@@ -31,6 +36,8 @@ public class ProfileManager {
         List<UserMkkDTOLimits> userMkkDTOLimits = mapToUserMkkDTOLimits(allActiveByUserId, mkkIdToNameMap);
 
         return ResponseEntity.ok(ProfileDTO.builder()
+                .name(user.getName())
+                .phone(user.getPhone())
                 .creditLimits(userMkkDTOLimits)
                 .build());
     }

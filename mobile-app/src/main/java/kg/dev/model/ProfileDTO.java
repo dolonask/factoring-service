@@ -8,5 +8,7 @@ import java.util.List;
 @Data
 @Builder
 public class ProfileDTO {
+    private String name;
+    private String phone;
     private List<UserMkkDTOLimits> creditLimits;
 }

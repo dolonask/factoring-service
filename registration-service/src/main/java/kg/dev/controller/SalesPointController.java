@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/sales-point")
+@CrossOrigin(origins = "*")
 public class SalesPointController {
 
     private final SalesPointService salesPointService;

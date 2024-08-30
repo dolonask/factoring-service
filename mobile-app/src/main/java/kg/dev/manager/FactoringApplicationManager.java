@@ -9,14 +9,11 @@ import kg.dev.exception.OtpException;
 import kg.dev.exception.UnexpectedActionException;
 import kg.dev.exception.ValidationException;
 import kg.dev.mapper.FactoringApplicationMapper;
-import kg.dev.model.ClientApplicationConfirmDTO;
-import kg.dev.model.CreditDTO;
-import kg.dev.model.FactoringApplicationDTO;
-import kg.dev.model.UserAuth;
+import kg.dev.mapper.GoodsMapper;
+import kg.dev.model.*;
 import kg.dev.service.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.hibernate.engine.transaction.jta.platform.internal.SunOneJtaPlatform;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -64,7 +61,7 @@ public class FactoringApplicationManager {
             FactoringApplicationStatus.PROCESSING
     );
 
-    public ResponseEntity<?> createApplication(FactoringApplicationDTO factoringApplicationDTO) {
+    public ResponseEntity<FactoringApplicationDTO> createApplication(FactoringApplicationDTO factoringApplicationDTO) {
         Long currentUserId = getCurrentUserId();
 
         SupplierEmployee supplierEmployee = supplierEmployeeService.fetchCurrentEmployeeCompany(currentUserId);
@@ -89,7 +86,7 @@ public class FactoringApplicationManager {
         return ResponseEntity.ok(dto);
     }
 
-    public ResponseEntity<?> confirmApplication(ClientApplicationConfirmDTO confirmDTO) {
+    public ResponseEntity<FactoringApplicationDTO> confirmApplication(ClientApplicationConfirmDTO confirmDTO) {
 
         Long currentUserId = getCurrentUserId();
 
@@ -129,7 +126,7 @@ public class FactoringApplicationManager {
         factoringApplicationHistoryService.create(currentStatus, nextStatus, factoringApplicationEntity.getId(), currentUserId);
     }
 
-    public ResponseEntity<?> configureApplication(ClientApplicationConfirmDTO confirmDTO) {
+    public ResponseEntity<FactoringApplicationDTO> configureApplication(ClientApplicationConfirmDTO confirmDTO) {
         Long currentUserId = getCurrentUserId();
 
         Long factoringApplicationId = confirmDTO.getFactoringApplicationId();
@@ -282,12 +279,12 @@ public class FactoringApplicationManager {
         }
 
         Page<FactoringApplication> page = factoringApplicationService.findAll(currentUserId, startDate, endDate, statuses, pageable);
-        List<FactoringApplicationGood> factoringApplicationGoods = goodsService.fetchAllByIds(page.getContent().stream().map(FactoringApplication::getId).collect(Collectors.toList()));
+        /*List<FactoringApplicationGood> factoringApplicationGoods = goodsService.fetchAllByIds(page.getContent().stream().map(FactoringApplication::getId).collect(Collectors.toList()));
         Map<Long, List<FactoringApplicationGood>> applicationGoodsMap = factoringApplicationGoods.stream()
-                .collect(Collectors.groupingBy(FactoringApplicationGood::getFactoringApplicationId));
+                .collect(Collectors.groupingBy(FactoringApplicationGood::getFactoringApplicationId));*/
 
         List<FactoringApplicationDTO> factoringApplicationDTOS = page.get().map(e -> {
-            return FactoringApplicationMapper.toDTO(e, applicationGoodsMap.getOrDefault(e.getId(), Collections.emptyList()));
+            return FactoringApplicationMapper.toDTO(e, Collections.emptyList());
         }).collect(Collectors.toList());
 
         Page<FactoringApplicationDTO> dtoPage = new PageImpl<>(factoringApplicationDTOS, pageable, page.getTotalElements());
@@ -299,5 +296,36 @@ public class FactoringApplicationManager {
                 .size(dtoPage.getSize())
                 .content(dtoPage.getContent())
                 .build();
+    }
+
+    public ResponseEntity<FactoringApplicationDTO> cancel(Long factoringApplicationId) {
+        Long currentUserId = getCurrentUserId();
+
+        FactoringApplication factoringApplicationEntity = factoringApplicationService.fetchById(factoringApplicationId);
+
+        validateOwner(factoringApplicationEntity.getSalesPoint(), currentUserId);
+
+        if (FactoringApplicationStatus.CANCELLED.equals(factoringApplicationEntity.getActualStatus())){
+            return ResponseEntity.ok(FactoringApplicationMapper.toDTO(factoringApplicationEntity, Collections.emptyList()));
+        }
+
+        if (!FactoringApplicationStatus.WAITING_FOR_CONFIRMATION_CLIENT.equals(factoringApplicationEntity.getActualStatus())){
+            throw new UnexpectedActionException(HttpStatus.UNPROCESSABLE_ENTITY.value(), "Статус заявки должен быть в ожидании подтверждения от владельца торговой точки");
+        }
+
+        factoringApplicationEntity.setActualStatus(FactoringApplicationStatus.CANCELLED);
+
+        factoringApplicationService.save(factoringApplicationEntity);
+
+        return ResponseEntity.ok(FactoringApplicationMapper.toDTO(factoringApplicationEntity, Collections.emptyList()));
+    }
+
+    public ResponseEntity<FactoringApplicationDTO> fetchById(Long factoringApplicationId) {
+        FactoringApplication factoringApplication = factoringApplicationService.fetchById(factoringApplicationId);
+        List<FactoringApplicationGood> factoringApplicationGoods = goodsService.fetchAllByIds(List.of(factoringApplication.getId()));
+
+        FactoringApplicationDTO dto = FactoringApplicationMapper.toDTO(factoringApplication, factoringApplicationGoods);
+
+        return ResponseEntity.ok(dto);
     }
 }

@@ -6,7 +6,7 @@ import kg.dev.manager.FactoringApplicationManager;
 import kg.dev.manager.ProfileManager;
 import kg.dev.model.ClientApplicationConfirmDTO;
 import kg.dev.model.FactoringApplicationDTO;
-import kg.dev.model.ProfileDTO;
+import kg.dev.model.ClientProfileDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -52,7 +52,7 @@ public class ClientController {
     }
 
     @GetMapping("/profile")
-    public ResponseEntity<ProfileDTO> getProfile(){
+    public ResponseEntity<ClientProfileDTO> getProfile(){
         return profileManager.getProfile();
     }
 

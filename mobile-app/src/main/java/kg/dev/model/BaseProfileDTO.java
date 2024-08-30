@@ -2,13 +2,11 @@ package kg.dev.model;
 
 import lombok.Builder;
 import lombok.Data;
-
-import java.util.List;
+import lombok.experimental.SuperBuilder;
 
 @Data
-@Builder
-public class ProfileDTO {
+@SuperBuilder
+public class BaseProfileDTO {
     private String name;
     private String phone;
-    private List<UserMkkDTOLimits> creditLimits;
 }

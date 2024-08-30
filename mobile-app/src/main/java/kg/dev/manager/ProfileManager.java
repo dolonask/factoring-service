@@ -3,7 +3,8 @@ package kg.dev.manager;
 import kg.dev.entities.Mkk;
 import kg.dev.entities.User;
 import kg.dev.entities.UserMkkData;
-import kg.dev.model.ProfileDTO;
+import kg.dev.model.BaseProfileDTO;
+import kg.dev.model.ClientProfileDTO;
 import kg.dev.model.UserMkkDTOLimits;
 import kg.dev.service.MkkService;
 import kg.dev.service.UserMkkDataService;
@@ -25,7 +26,7 @@ public class ProfileManager {
     private final MkkService mkkService;
     private final UserService userService;
 
-    public ResponseEntity<ProfileDTO> getProfile() {
+    public ResponseEntity<ClientProfileDTO> getProfile() {
         Long currentUserId = AuthUtil.getCurrentUserId();
         User user = userService.findById(currentUserId);
 
@@ -35,7 +36,7 @@ public class ProfileManager {
                 .collect(Collectors.toMap(Mkk::getId, Mkk::getName));
         List<UserMkkDTOLimits> userMkkDTOLimits = mapToUserMkkDTOLimits(allActiveByUserId, mkkIdToNameMap);
 
-        return ResponseEntity.ok(ProfileDTO.builder()
+        return ResponseEntity.ok(ClientProfileDTO.builder()
                 .name(user.getName())
                 .phone(user.getPhone())
                 .creditLimits(userMkkDTOLimits)
@@ -53,5 +54,15 @@ public class ProfileManager {
             dto.setUsedLimit(data.getUsedAmount());
             return dto;
         }).collect(Collectors.toList());
+    }
+
+    public ResponseEntity<BaseProfileDTO> getBaseProfile() {
+        Long currentUserId = AuthUtil.getCurrentUserId();
+        User user = userService.findById(currentUserId);
+        return ResponseEntity.ok(BaseProfileDTO.builder()
+                .phone(user.getPhone())
+                .name(user.getName())
+                .build()
+        );
     }
 }

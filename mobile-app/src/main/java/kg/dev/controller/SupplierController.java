@@ -4,8 +4,11 @@ package kg.dev.controller;
 import kg.dev.commonmodel.PageResponse;
 import kg.dev.entities.enums.FactoringApplicationStatus;
 import kg.dev.manager.FactoringApplicationManager;
+import kg.dev.manager.ProfileManager;
 import kg.dev.manager.SalesPointManager;
+import kg.dev.model.BaseProfileDTO;
 import kg.dev.model.FactoringApplicationDTO;
+import kg.dev.model.ClientProfileDTO;
 import kg.dev.model.SalesPointDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -31,6 +34,7 @@ public class SupplierController {
 
     private final FactoringApplicationManager manager;
     private final SalesPointManager salesPointManager;
+    private final ProfileManager profileManager;
 
     @PostMapping("/factoring-application/create")
     public ResponseEntity<?> createFactoringApplication(@RequestBody FactoringApplicationDTO factoringApplication) {
@@ -57,5 +61,15 @@ public class SupplierController {
     public PageResponse<SalesPointDTO> search(@RequestParam(required = false, value = "searchPhrase", defaultValue = "") String searchParam, @RequestParam(required = false, value = "page", defaultValue = "0") int page,
                                               @RequestParam(required = false , value = "size", defaultValue = "10") int size){
         return salesPointManager.search(searchParam, page, size);
+    }
+
+    @GetMapping("/factoring-application/{factoringApplicationId}")
+    public ResponseEntity<FactoringApplicationDTO> findById(@PathVariable Long factoringApplicationId){
+        return manager.fetchById(factoringApplicationId);
+    }
+
+    @GetMapping("/profile")
+    public ResponseEntity<BaseProfileDTO> getProfile(){
+        return profileManager.getBaseProfile();
     }
 }

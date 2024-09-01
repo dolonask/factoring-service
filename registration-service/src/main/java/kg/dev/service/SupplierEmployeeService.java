@@ -1,14 +1,19 @@
 package kg.dev.service;
 
+import kg.dev.commonmodel.PageResponse;
 import kg.dev.entities.*;
 import kg.dev.entities.enums.RoleName;
 import kg.dev.exceptions.EmployeeException;
-import kg.dev.mapper.MkkEmployeeMapper;
+import kg.dev.exceptions.EntityNotFoundException;
 import kg.dev.mapper.SupplierEmployeeMapper;
-import kg.dev.model.EmployeeDTO;
+import kg.dev.commonmodel.EmployeeDTO;
+import kg.dev.mapper.UserMapper;
 import kg.dev.model.SupplierEmployeeDTO;
 import kg.dev.repository.SupplierEmployeeRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -76,6 +81,49 @@ public class SupplierEmployeeService {
         }
         return ResponseEntity.ok(supplierEmployeeDTO);
 
+    }
+
+    public ResponseEntity<EmployeeDTO> updateEmployee(EmployeeDTO employeeDTO) {
+        Optional<User> optionalUser = userService.findById(employeeDTO.getUserId());
+
+        if (!optionalUser.isPresent()) {
+            throw new EntityNotFoundException(HttpStatus.CONTINUE.value(), "Пользователь не найден");
+        }
+
+        User user = optionalUser.get();
+
+        if (!user.getUsername().equals(employeeDTO.getUsername())) {
+            checkUniqueUser(employeeDTO.getUsername());
+        }
+
+        user.setUsername(employeeDTO.getUsername());
+        user.setEmail(employeeDTO.getEmail());
+        user.setName(employeeDTO.getName());
+
+        userService.save(user);
+
+        return ResponseEntity.ok(employeeDTO);
+    }
+
+    private void checkUniqueUser(String username) {
+        Optional<User> existingOne = userService.findByUsername(username);
+        if (existingOne.isPresent()){
+            throw new EmployeeException(HttpStatus.CONFLICT.value(), "Пользователь с номером:" + username + "уже существует");
+        }
+    }
+
+    public ResponseEntity<PageResponse<EmployeeDTO>> searchEmployees(Long supplierId, String searchParam, Boolean isActive, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+
+        Page<EmployeeDTO> employeePage = supplierEmployeeRepository.searchEmployees(supplierId, searchParam, isActive, pageable);
+
+        return ResponseEntity.ok(PageResponse.<EmployeeDTO>builder()
+                .totalElements(employeePage.getTotalElements())
+                .totalPages(employeePage.getTotalPages())
+                .currentPage(employeePage.getNumber())
+                .size(employeePage.getSize())
+                .content(employeePage.getContent())
+                .build());
     }
 }
 

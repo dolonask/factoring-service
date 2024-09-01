@@ -1,10 +1,11 @@
 package kg.dev.service;
 
+import kg.dev.entities.Bank;
 import kg.dev.entities.Region;
 import kg.dev.entities.Supplier;
 import kg.dev.exceptions.EntityNotFoundException;
 import kg.dev.mapper.FileDataMapper;
-import kg.dev.model.EmployeeDTO;
+import kg.dev.model.BankInfoDTO;
 import kg.dev.model.SupplierDto;
 import kg.dev.repository.SupplierRepository;
 import lombok.RequiredArgsConstructor;
@@ -12,7 +13,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -45,7 +45,7 @@ public class SupplierService {
                 }
             }
             supplier.setDateOfRegistration(supplierDto.getDateOfRegistration());
-            supplier.setBankRequisite(supplierDto.getBankRequisite());
+            supplier.setBankRequisite(supplierDto.getBankInfo().getBankRequisite());
             Supplier updatedSupplier = supplierRepository.save(supplier);
             return convertToDto(updatedSupplier);
         }
@@ -72,7 +72,11 @@ public class SupplierService {
         supplier.setEmail(supplierDto.getEmail());
         supplier.setPhone(supplierDto.getPhone());
         supplier.setDateOfRegistration(supplierDto.getDateOfRegistration());
-        supplier.setBankRequisite(supplierDto.getBankRequisite());
+        if (supplierDto.getBankInfo() != null){
+            supplier.setBankRequisite(supplierDto.getBankInfo().getBankRequisite());
+            supplier.setBank(new Bank(supplierDto.getBankInfo().getBankId()));
+            supplier.setBik(supplierDto.getBankInfo().getBik());
+        }
         supplier.setAgreementFile(FileDataMapper.toEntity(supplierDto.getAgreementFile()));
         if (supplierDto.getAddress() != null) {
             supplier.setAddress(supplierDto.getAddress().getAddress());
@@ -92,7 +96,17 @@ public class SupplierService {
         supplierDto.setEmail(supplier.getEmail());
         supplierDto.setPhone(supplier.getPhone());
         supplierDto.setDateOfRegistration(supplier.getDateOfRegistration());
-        supplierDto.setBankRequisite(supplier.getBankRequisite());
+
+        BankInfoDTO bankInfoDTO = new BankInfoDTO();
+        bankInfoDTO.setBankRequisite(supplier.getBankRequisite());
+        bankInfoDTO.setBik(supplier.getBik());
+
+        if (supplier.getBank() != null){
+            bankInfoDTO.setBankName(supplier.getBank().getName());
+            bankInfoDTO.setBankId(supplier.getBank().getId());
+        }
+
+        supplierDto.setBankInfo(bankInfoDTO);
         supplierDto.setAgreementFile(FileDataMapper.toDto(supplier.getAgreementFile()));
         return supplierDto;
     }

@@ -20,5 +20,7 @@ public interface SalesPointRepository extends JpaRepository<SalesPoint, Long> {
             "OR u.pin LIKE CONCAT('%', :searchParam, '%') " +
             "OR u.phone LIKE CONCAT('%', :searchParam, '%'))")
     Page<SalesPoint> search(@Param("searchParam") String searchParam, Pageable pageable);
+
+    Page<SalesPoint> findAllByOwnerId(Long ownerId, Pageable pageable);
 }
 

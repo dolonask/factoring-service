@@ -16,4 +16,8 @@ public class SalesPointService {
     public Page<SalesPoint> search(String searchParam, Pageable pageable) {
         return salesPointRepository.search(searchParam.toLowerCase(), pageable);
     }
+
+    public Page<SalesPoint> fetchAllByClient(Long clientId, Pageable page) {
+        return salesPointRepository.findAllByOwnerId(clientId, page);
+    }
 }

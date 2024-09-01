@@ -73,8 +73,9 @@ public class TelegramBotClient extends TelegramLongPollingBot {
             log.info("chatId:{}", chatId);
             SendMessage message = new SendMessage();
             message.setChatId(chatId);
+            String cleanedPhoneNumber = phoneNumber.replaceAll("\\D", "");
             try {
-                telegramBotService.updateChatId(phoneNumber, chatId);
+                telegramBotService.updateChatId(cleanedPhoneNumber, chatId);
                 message.setText("Данные обновлены");
             } catch (EntityNotFoundException e) {
                 log.warn("Unable to update chat ID: {}", e.getMessage());

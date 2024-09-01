@@ -14,6 +14,7 @@ import java.util.List;
 public class FactoringApplicationDTO {
     private Long id;
     private String status;
+    private String factoringNumber;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
     private LocalDateTime createdAt;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")

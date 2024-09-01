@@ -1,5 +1,6 @@
 package kg.dev.model;
 
+import kg.dev.commonmodel.EmployeeDTO;
 import lombok.Data;
 
 import java.util.List;

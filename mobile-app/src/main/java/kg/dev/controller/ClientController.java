@@ -4,9 +4,8 @@ import kg.dev.commonmodel.PageResponse;
 import kg.dev.entities.enums.FactoringApplicationStatus;
 import kg.dev.manager.FactoringApplicationManager;
 import kg.dev.manager.ProfileManager;
-import kg.dev.model.ClientApplicationConfirmDTO;
-import kg.dev.model.FactoringApplicationDTO;
-import kg.dev.model.ClientProfileDTO;
+import kg.dev.manager.SalesPointManager;
+import kg.dev.model.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -24,6 +23,7 @@ public class ClientController {
 
     private final FactoringApplicationManager manager;
     private final ProfileManager profileManager;
+    private final SalesPointManager salesPointManager;
 
     @PostMapping("/factoring-application/confirm")
     public ResponseEntity<FactoringApplicationDTO> confirmFactoringApplication(@RequestBody ClientApplicationConfirmDTO confirmDTO){
@@ -46,7 +46,7 @@ public class ClientController {
         Pageable pageable = PageRequest.of(page, size);
 
         PageResponse<FactoringApplicationDTO> applications = manager
-                .getFactoringApplicationsByDateAndStatus(startDate, endDate, statuses, pageable);
+                .getFactoringApplicationsByClientIdDateAndStatus(startDate, endDate, statuses, pageable, RequestType.CLIENT);
 
         return ResponseEntity.ok(applications);
     }
@@ -63,7 +63,13 @@ public class ClientController {
 
     @GetMapping("/factoring-application/{factoringApplicationId}")
     public ResponseEntity<FactoringApplicationDTO> findById(@PathVariable Long factoringApplicationId){
-        return manager.fetchById(factoringApplicationId);
+        return manager.fetchById(factoringApplicationId, RequestType.CLIENT);
+    }
+
+    @GetMapping("/sales-point")
+    public ResponseEntity<PageResponse<SalesPointDTO>> getSalesPoints(@RequestParam(required = false, value = "page", defaultValue = "0") int page,
+                                                                      @RequestParam(required = false, value = "size", defaultValue = "10") int size) {
+        return salesPointManager.fetchClientSalesPoints(page, size);
     }
 
 }

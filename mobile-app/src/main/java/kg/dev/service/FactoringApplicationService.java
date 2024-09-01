@@ -32,4 +32,8 @@ public class FactoringApplicationService {
     public Page<FactoringApplication> findAll(Long currentUserId, LocalDateTime startDate, LocalDateTime endDate, List<FactoringApplicationStatus> statuses, Pageable pageable) {
         return factoringApplicationRepository.findAllByCriteria(currentUserId, startDate, endDate, statuses, pageable);
     }
+
+    public Page<FactoringApplication> findAllByClientId(Long currentUserId, LocalDateTime startDate, LocalDateTime endDate, List<FactoringApplicationStatus> statuses, Pageable pageable) {
+        return factoringApplicationRepository.findAllByOwnerId(currentUserId, startDate, endDate, statuses, pageable);
+    }
 }

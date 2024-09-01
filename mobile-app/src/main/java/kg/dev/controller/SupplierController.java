@@ -8,7 +8,7 @@ import kg.dev.manager.ProfileManager;
 import kg.dev.manager.SalesPointManager;
 import kg.dev.model.BaseProfileDTO;
 import kg.dev.model.FactoringApplicationDTO;
-import kg.dev.model.ClientProfileDTO;
+import kg.dev.model.RequestType;
 import kg.dev.model.SalesPointDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -52,20 +52,20 @@ public class SupplierController {
         Pageable pageable = PageRequest.of(page, size);
 
         PageResponse<FactoringApplicationDTO> applications = manager
-                .getFactoringApplicationsByDateAndStatus(startDate, endDate, statuses, pageable);
+                .getFactoringApplicationsByDateAndStatus(startDate, endDate, statuses, pageable, RequestType.SUPPLIER);
 
         return ResponseEntity.ok(applications);
     }
 
     @GetMapping("/sales-point/search")
-    public PageResponse<SalesPointDTO> search(@RequestParam(required = false, value = "searchPhrase", defaultValue = "") String searchParam, @RequestParam(required = false, value = "page", defaultValue = "0") int page,
-                                              @RequestParam(required = false , value = "size", defaultValue = "10") int size){
+    public ResponseEntity<PageResponse<SalesPointDTO>> search(@RequestParam(required = false, value = "searchPhrase", defaultValue = "") String searchParam, @RequestParam(required = false, value = "page", defaultValue = "0") int page,
+                                                              @RequestParam(required = false , value = "size", defaultValue = "10") int size){
         return salesPointManager.search(searchParam, page, size);
     }
 
     @GetMapping("/factoring-application/{factoringApplicationId}")
     public ResponseEntity<FactoringApplicationDTO> findById(@PathVariable Long factoringApplicationId){
-        return manager.fetchById(factoringApplicationId);
+        return manager.fetchById(factoringApplicationId, RequestType.SUPPLIER);
     }
 
     @GetMapping("/profile")

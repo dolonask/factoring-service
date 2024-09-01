@@ -9,7 +9,7 @@ bot:
 
 spring:
   datasource:
-    url: jdbc:postgresql://54.202.15.154:5432/factoring
+    url: jdbc:postgresql://54.185.144.168:5432/factoring
     username: admin
     password: root
     driver-class-name: org.postgresql.Driver

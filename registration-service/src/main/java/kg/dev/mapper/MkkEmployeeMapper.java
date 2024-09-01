@@ -1,9 +1,7 @@
 package kg.dev.mapper;
 
 import kg.dev.entities.MkkEmployee;
-import kg.dev.entities.SupplierEmployee;
-import kg.dev.entities.User;
-import kg.dev.model.EmployeeDTO;
+import kg.dev.commonmodel.EmployeeDTO;
 
 public class MkkEmployeeMapper {
 

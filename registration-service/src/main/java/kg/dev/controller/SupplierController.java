@@ -1,6 +1,8 @@
 package kg.dev.controller;
 
-import kg.dev.model.EmployeeDTO;
+import io.swagger.v3.oas.annotations.Operation;
+import kg.dev.commonmodel.EmployeeDTO;
+import kg.dev.commonmodel.PageResponse;
 import kg.dev.model.SupplierDto;
 import kg.dev.model.SupplierEmployeeDTO;
 import kg.dev.service.SupplierEmployeeService;
@@ -59,12 +61,30 @@ public class SupplierController {
     }
 
     @PostMapping("/create/employee")
-    public ResponseEntity<?> createEmployee(@RequestBody EmployeeDTO employeeDTO){
+    public ResponseEntity<EmployeeDTO> createEmployee(@RequestBody EmployeeDTO employeeDTO){
         return supplierEmployeeService.createEmployee(employeeDTO);
     }
 
     @PostMapping("/create/employees")
-    public ResponseEntity<?> createEmployees(@RequestBody SupplierEmployeeDTO supplierEmployeeDTO){
+    public ResponseEntity<SupplierEmployeeDTO> createEmployees(@RequestBody SupplierEmployeeDTO supplierEmployeeDTO){
         return supplierEmployeeService.createEmployees(supplierEmployeeDTO);
+    }
+
+    @PutMapping("/update/employee")
+    public ResponseEntity<EmployeeDTO> updateEmployee(@RequestBody EmployeeDTO employeeDTO){
+        return supplierEmployeeService.updateEmployee(employeeDTO);
+    }
+
+    @Operation(
+            summary = "Получение списка сотрудников Поставщика с пагинацией",
+            description = "Есть возможность поиска по имени, телефонуб возвращает только активных по умолчанию"
+    )
+    @GetMapping("/employees/search")
+    public ResponseEntity<PageResponse<EmployeeDTO>> searchEmployees(@RequestParam(required = true) Long supplierId,
+                                                                     @RequestParam(required = false) String searchParam,
+                                                                     @RequestParam(required = false, defaultValue = "true") Boolean isActive,
+                                                                     @RequestParam(defaultValue = "0") int page,
+                                                                     @RequestParam(defaultValue = "10") int size){
+        return supplierEmployeeService.searchEmployees(supplierId, searchParam, isActive, page, size);
     }
 }

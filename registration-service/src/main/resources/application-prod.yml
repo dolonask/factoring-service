@@ -10,7 +10,7 @@ jwt:
 
 spring:
   datasource:
-    url: jdbc:postgresql://54.202.15.154:5432/factoring
+    url: jdbc:postgresql://54.185.144.168:5432/factoring
     username: admin
     password: root
     driver-class-name: org.postgresql.Driver
@@ -24,7 +24,7 @@ spring:
         dialect: org.hibernate.dialect.PostgreSQLDialect
 
 minio:
-  url: http://54.202.15.154:9000
+  url: http://54.185.144.168:9000
   access:
     name: u3SGZGQuYsXlrQMl9lI5
     secret: gSRqyFk2HaCnujm5yGhHhh2w72LT4yZSKb4sTLgj

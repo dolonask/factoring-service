@@ -21,10 +21,16 @@ public class CorsConfigurationSourceImpl implements CorsConfigurationSource {
                 "https://127.0.0.1",
                 "http://127.0.0.1",
                 "https://127.0.0.1:*",
-                "http://127.0.0.1:*"));
+                "http://127.0.0.1:*",
+                "https://factoring-dev.com",
+                "http://factoring-dev.com",
+                "https://factoring-dev.com:*",
+                "http://factoring-dev.com:*"
+                ));
         corsConfiguration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PUT", "OPTIONS", "PATCH", "DELETE"));
         corsConfiguration.setAllowCredentials(true);
         corsConfiguration.setExposedHeaders(List.of("Authorization", "Access-Control-Allow-Origin", "Access-Control-Allow-Credentials"));
+
         return corsConfiguration;
     }
 }

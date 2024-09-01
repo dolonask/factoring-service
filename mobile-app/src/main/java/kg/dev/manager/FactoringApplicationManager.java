@@ -9,7 +9,6 @@ import kg.dev.exception.OtpException;
 import kg.dev.exception.UnexpectedActionException;
 import kg.dev.exception.ValidationException;
 import kg.dev.mapper.FactoringApplicationMapper;
-import kg.dev.mapper.GoodsMapper;
 import kg.dev.model.*;
 import kg.dev.service.*;
 import lombok.RequiredArgsConstructor;
@@ -29,7 +28,6 @@ import java.time.LocalTime;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -82,7 +80,7 @@ public class FactoringApplicationManager {
         entity.setFactoringNumber(String.valueOf(entity.getId()));
         factoringApplicationService.save(entity);
 
-        FactoringApplicationDTO dto = FactoringApplicationMapper.toDTO(entity, entity.getGoods());
+        FactoringApplicationDTO dto = FactoringApplicationMapper.toDTO(entity, entity.getGoods(), RequestType.SUPPLIER);
         return ResponseEntity.ok(dto);
     }
 
@@ -114,7 +112,7 @@ public class FactoringApplicationManager {
 
         factoringApplicationService.save(factoringApplicationEntity);
 
-        FactoringApplicationDTO dto = FactoringApplicationMapper.toDTO(factoringApplicationEntity, Collections.emptyList());
+        FactoringApplicationDTO dto = FactoringApplicationMapper.toDTO(factoringApplicationEntity, Collections.emptyList(), RequestType.CLIENT);
 
         return ResponseEntity.ok(dto);
     }
@@ -155,7 +153,7 @@ public class FactoringApplicationManager {
 
         List<FactoringApplicationGood> factoringApplicationGoods = goodsService.fetchAllByIds(List.of(factoringApplicationEntity.getId()));
 
-        FactoringApplicationDTO dto = FactoringApplicationMapper.toDTO(factoringApplicationEntity, factoringApplicationGoods);
+        FactoringApplicationDTO dto = FactoringApplicationMapper.toDTO(factoringApplicationEntity, factoringApplicationGoods, RequestType.CLIENT);
 
         return ResponseEntity.ok(dto);
     }
@@ -263,7 +261,7 @@ public class FactoringApplicationManager {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<FactoringApplicationDTO> getFactoringApplicationsByDateAndStatus(LocalDateTime startDate, LocalDateTime endDate, List<FactoringApplicationStatus> statuses, Pageable pageable) {
+    public PageResponse<FactoringApplicationDTO> getFactoringApplicationsByDateAndStatus(LocalDateTime startDate, LocalDateTime endDate, List<FactoringApplicationStatus> statuses, Pageable pageable, RequestType requestType) {
         Long currentUserId = getCurrentUserId();
 
         if (startDate == null) {
@@ -278,13 +276,11 @@ public class FactoringApplicationManager {
             statuses = ALL_STATUSES;
         }
 
-        Page<FactoringApplication> page = factoringApplicationService.findAll(currentUserId, startDate, endDate, statuses, pageable);
-        /*List<FactoringApplicationGood> factoringApplicationGoods = goodsService.fetchAllByIds(page.getContent().stream().map(FactoringApplication::getId).collect(Collectors.toList()));
-        Map<Long, List<FactoringApplicationGood>> applicationGoodsMap = factoringApplicationGoods.stream()
-                .collect(Collectors.groupingBy(FactoringApplicationGood::getFactoringApplicationId));*/
+        Page<FactoringApplication> page =
+                factoringApplicationService.findAll(currentUserId, startDate, endDate, statuses, pageable);
 
         List<FactoringApplicationDTO> factoringApplicationDTOS = page.get().map(e -> {
-            return FactoringApplicationMapper.toDTO(e, Collections.emptyList());
+            return FactoringApplicationMapper.toDTO(e, Collections.emptyList(), requestType);
         }).collect(Collectors.toList());
 
         Page<FactoringApplicationDTO> dtoPage = new PageImpl<>(factoringApplicationDTOS, pageable, page.getTotalElements());
@@ -306,7 +302,7 @@ public class FactoringApplicationManager {
         validateOwner(factoringApplicationEntity.getSalesPoint(), currentUserId);
 
         if (FactoringApplicationStatus.CANCELLED.equals(factoringApplicationEntity.getActualStatus())){
-            return ResponseEntity.ok(FactoringApplicationMapper.toDTO(factoringApplicationEntity, Collections.emptyList()));
+            return ResponseEntity.ok(FactoringApplicationMapper.toDTO(factoringApplicationEntity, Collections.emptyList(), RequestType.CLIENT));
         }
 
         if (!FactoringApplicationStatus.WAITING_FOR_CONFIRMATION_CLIENT.equals(factoringApplicationEntity.getActualStatus())){
@@ -317,15 +313,49 @@ public class FactoringApplicationManager {
 
         factoringApplicationService.save(factoringApplicationEntity);
 
-        return ResponseEntity.ok(FactoringApplicationMapper.toDTO(factoringApplicationEntity, Collections.emptyList()));
+        return ResponseEntity.ok(FactoringApplicationMapper.toDTO(factoringApplicationEntity, Collections.emptyList(), RequestType.CLIENT));
     }
 
-    public ResponseEntity<FactoringApplicationDTO> fetchById(Long factoringApplicationId) {
+    public ResponseEntity<FactoringApplicationDTO> fetchById(Long factoringApplicationId, RequestType requestType) {
         FactoringApplication factoringApplication = factoringApplicationService.fetchById(factoringApplicationId);
         List<FactoringApplicationGood> factoringApplicationGoods = goodsService.fetchAllByIds(List.of(factoringApplication.getId()));
 
-        FactoringApplicationDTO dto = FactoringApplicationMapper.toDTO(factoringApplication, factoringApplicationGoods);
+        FactoringApplicationDTO dto = FactoringApplicationMapper.toDTO(factoringApplication, factoringApplicationGoods, requestType);
 
         return ResponseEntity.ok(dto);
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<FactoringApplicationDTO> getFactoringApplicationsByClientIdDateAndStatus(LocalDateTime startDate, LocalDateTime endDate, List<FactoringApplicationStatus> statuses, Pageable pageable, RequestType requestType) {
+        Long currentUserId = getCurrentUserId();
+
+        if (startDate == null) {
+            startDate = LocalDateTime.now().with(LocalTime.MIN);
+        }
+
+        if (endDate == null) {
+            endDate = LocalDateTime.now().plusDays(1).with(LocalTime.MIN);
+        }
+
+        if (statuses == null || statuses.isEmpty()) {
+            statuses = ALL_STATUSES;
+        }
+
+        Page<FactoringApplication> page =
+                factoringApplicationService.findAllByClientId(currentUserId, startDate, endDate, statuses, pageable);
+
+        List<FactoringApplicationDTO> factoringApplicationDTOS = page.get().map(e -> {
+            return FactoringApplicationMapper.toDTO(e, Collections.emptyList(), requestType);
+        }).collect(Collectors.toList());
+
+        Page<FactoringApplicationDTO> dtoPage = new PageImpl<>(factoringApplicationDTOS, pageable, page.getTotalElements());
+
+        return PageResponse.<FactoringApplicationDTO>builder()
+                .totalElements(dtoPage.getTotalElements())
+                .totalPages(dtoPage.getTotalPages())
+                .currentPage(dtoPage.getNumber())
+                .size(dtoPage.getSize())
+                .content(dtoPage.getContent())
+                .build();
     }
 }

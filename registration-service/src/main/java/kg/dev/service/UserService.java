@@ -3,7 +3,7 @@ package kg.dev.service;
 import kg.dev.entities.User;
 import kg.dev.entities.UserRole;
 import kg.dev.entities.enums.RoleName;
-import kg.dev.model.EmployeeDTO;
+import kg.dev.commonmodel.EmployeeDTO;
 import kg.dev.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -39,7 +39,7 @@ public class UserService {
         user.setPassword(passwordEncoder.encode(password));
         user.setName(name);
         user.setEmail(email);
-        user.setRole(userRoleService.findByName(roleName.name()));
+        user.setRole(userRoleService.findByName(roleName));
         user.setPin(pin);
         userRepository.save(user);
         return user;
@@ -60,7 +60,7 @@ public class UserService {
         Map<String, User> existingUsersMap = users.stream()
                 .collect(Collectors.toMap(User::getUsername, user -> user));
 
-        UserRole userRole = userRoleService.findByName(roleName.name());
+        UserRole userRole = userRoleService.findByName(roleName);
 
         for (EmployeeDTO employeeDTO : employees) {
             User user = existingUsersMap.get(employeeDTO.getUsername());
@@ -87,4 +87,11 @@ public class UserService {
         return users;
     }
 
+    public Optional<User> findByUsername(String username) {
+        return userRepository.findByUsername(username);
+    }
+
+    public User save(User user) {
+        return userRepository.save(user);
+    }
 }

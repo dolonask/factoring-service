@@ -22,13 +22,14 @@ public class Mkk {
     private String address;
     private String location;
 
-    @Column(nullable = false)
     private LocalDateTime dateOfRegistration;
 
     private String certificateNumber;
 
     private String founderName;
     private String phoneNumbers;
+
+    private LocalDateTime deletedDate;
 
     @ManyToOne
     private Region region;

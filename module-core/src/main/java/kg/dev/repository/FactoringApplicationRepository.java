@@ -25,4 +25,17 @@ public interface FactoringApplicationRepository extends JpaRepository<FactoringA
             @Param("statuses") List<FactoringApplicationStatus> statuses,
             Pageable pageable
     );
+
+    @Query("SELECT fa FROM FactoringApplication fa " +
+            "JOIN fa.salesPoint sp " +
+            "WHERE sp.owner.id = :ownerId " +
+            "AND fa.createdAt BETWEEN :startDate AND :endDate " +
+            "AND fa.actualStatus IN :statuses")
+    Page<FactoringApplication> findAllByOwnerId(
+            @Param("ownerId") Long ownerId,
+            @Param("startDate") LocalDateTime startDate,
+            @Param("endDate") LocalDateTime endDate,
+            @Param("statuses") List<FactoringApplicationStatus> statuses,
+            Pageable pageable
+    );
 }

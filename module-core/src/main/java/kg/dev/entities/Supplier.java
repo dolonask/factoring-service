@@ -39,6 +39,8 @@ public class Supplier {
 
     private String bankRequisite;
 
+    private String bik;
+
     @ManyToOne
     private DataFile agreementFile;
 
@@ -47,6 +49,9 @@ public class Supplier {
 
     @ManyToOne
     private Region region;
+
+    @ManyToOne
+    private Bank bank;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "created_by")

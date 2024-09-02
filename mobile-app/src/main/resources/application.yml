@@ -22,7 +22,10 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
-
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 20MB
 telegram:
   x-api-key: ecd44aa2afa97a94d3327999
 

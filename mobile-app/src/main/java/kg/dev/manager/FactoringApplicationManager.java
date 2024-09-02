@@ -305,7 +305,7 @@ public class FactoringApplicationManager {
             return ResponseEntity.ok(FactoringApplicationMapper.toDTO(factoringApplicationEntity, Collections.emptyList(), RequestType.CLIENT));
         }
 
-        if (!FactoringApplicationStatus.WAITING_FOR_CONFIRMATION_CLIENT.equals(factoringApplicationEntity.getActualStatus())){
+        if (!FactoringApplicationStatus.WAITING_FOR_CONFIRMATION_CLIENT.equals(factoringApplicationEntity.getActualStatus()) || !FactoringApplicationStatus.CREATED.equals(factoringApplicationEntity.getActualStatus())) {
             throw new UnexpectedActionException(HttpStatus.UNPROCESSABLE_ENTITY.value(), "Статус заявки должен быть в ожидании подтверждения от владельца торговой точки");
         }
 
